@@ -57,3 +57,20 @@ exports.loginStaff = async (req, res) => {
         });
     }
 };
+
+// CLINIC STAFF LOGOUT
+exports.logoutStaff = (req, res) => {
+    req.session.destroy((error) => {
+        if (error) {
+            return res.status(500).json({
+                message: 'Logout failed.'
+            });
+        }
+
+        res.clearCookie('connect.sid');
+
+        res.status(200).json({
+            message: 'Staff logout successful!'
+        });
+    });
+};

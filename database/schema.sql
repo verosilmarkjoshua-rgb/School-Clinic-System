@@ -62,3 +62,21 @@ CREATE TABLE IF NOT EXISTS consultation_notes (
         REFERENCES appointments(id) ON DELETE SET NULL
 );
 
+-- MEDICINE DISPENSING TABLE
+CREATE TABLE IF NOT EXISTS medicine_dispensing (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    student_id INTEGER NOT NULL,
+    staff_id INTEGER NOT NULL,
+    medicine_name TEXT NOT NULL,
+    quantity INTEGER NOT NULL,
+    dosage TEXT,
+    instructions TEXT,
+    dispensed_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (student_id)
+        REFERENCES students(id) ON DELETE CASCADE,
+
+    FOREIGN KEY (staff_id)
+        REFERENCES clinic_staff(id) ON DELETE CASCADE
+);
+

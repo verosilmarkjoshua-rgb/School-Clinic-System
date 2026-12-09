@@ -7,6 +7,10 @@ require('dotenv').config();
 const studentRoutes = require('./routes/studentRoutes');
 const appointmentRoutes = require('./routes/appointmentRoutes');
 const queueRoutes = require('./routes/queueRoutes');
+const staffRoutes = require('./routes/staffRoutes');
+const consultationRoutes = require('./routes/consultationRoutes');
+const medicineRoutes = require('./routes/medicineRoutes');
+const statisticsRoutes = require('./routes/statisticsRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -32,6 +36,10 @@ app.use(session({
 app.use('/api/students', studentRoutes);
 app.use('/api/appointments', appointmentRoutes);
 app.use('/api/queue', queueRoutes);
+app.use('/api/staff', staffRoutes);
+app.use('/api/consultations', consultationRoutes);
+app.use('/api/medicines', medicineRoutes);
+app.use('/api/statistics', statisticsRoutes);
 
 // HOME ROUTE
 app.get('/', (req, res) => {
