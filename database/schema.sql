@@ -41,3 +41,24 @@ CREATE TABLE IF NOT EXISTS patient_queue (
     status TEXT DEFAULT 'waiting',
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
+
+
+-- CONSULTATION NOTES TABLE
+CREATE TABLE IF NOT EXISTS consultation_notes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    student_id INTEGER NOT NULL,
+    staff_id INTEGER NOT NULL,
+    appointment_id INTEGER,
+    notes TEXT NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (student_id)
+        REFERENCES students(id) ON DELETE CASCADE,
+
+    FOREIGN KEY (staff_id)
+        REFERENCES clinic_staff(id) ON DELETE CASCADE,
+
+    FOREIGN KEY (appointment_id)
+        REFERENCES appointments(id) ON DELETE SET NULL
+);
+

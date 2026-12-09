@@ -1,5 +1,6 @@
 
 const express = require('express');
+const session = require('express-session');
 const dbPromise = require('./config/db');
 require('dotenv').config();
 
@@ -13,6 +14,19 @@ const PORT = process.env.PORT || 3000;
 // MIDDLEWARE
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+app.use(session({
+    secret: process.env.SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: process.env.NODE_ENV === 'production',
+        maxAge: 1000 * 60 * 60
+    }
+}));
+
 
 // API ROUTES
 app.use('/api/students', studentRoutes);

@@ -1,0 +1,59 @@
+const dbPromise = require('../config/db');
+const bcrypt = require('bcrypt');
+
+// CLINIC STAFF LOGIN
+exports.loginStaff = async (req, res) => {
+    try {
+        const { email, password } = req.body;
+
+        if (!email || !password) {
+            return res.status(400).json({
+                message: 'Email and password are required.'
+            });
+        }
+
+        const db = await dbPromise;
+
+        const staff = await db.get(
+            'SELECT * FROM clinic_staff WHERE email = ?',
+            [email]
+        );
+
+        if (!staff) {
+            return res.status(401).json({
+                message: 'Invalid email or password.'
+            });
+        }
+
+        const passwordMatch = await bcrypt.compare(
+            password,
+            staff.password
+        );
+
+        if (!passwordMatch) {
+            return res.status(401).json({
+                message: 'Invalid email or password.'
+            });
+        }
+
+        req.session.staff = {
+            id: staff.id,
+            first_name: staff.first_name,
+            last_name: staff.last_name,
+            email: staff.email,
+            role: staff.role
+        };
+
+        res.status(200).json({
+            message: 'Staff login successful!',
+            staff: req.session.staff
+        });
+
+    } catch (error) {
+        console.error('Staff login error:', error.message);
+
+        res.status(500).json({
+            message: 'Staff login failed.'
+        });
+    }
+};
