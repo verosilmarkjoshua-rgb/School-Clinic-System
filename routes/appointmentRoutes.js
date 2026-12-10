@@ -1,18 +1,36 @@
+
 const express = require('express');
 const router = express.Router();
 
 const appointmentController = require('../controllers/appointmentController');
+const { requireClinicStaff } = require('../middleware/authMiddleware');
 
-// Get all appointments
-router.get('/', appointmentController.getAllAppointments);
+// GET ALL APPOINTMENTS
+router.get(
+    '/',
+    requireClinicStaff,
+    appointmentController.getAllAppointments
+);
 
-// Create a new appointment
-router.post('/', appointmentController.createAppointment);
+// CREATE A NEW APPOINTMENT
+router.post(
+    '/',
+    requireClinicStaff,
+    appointmentController.createAppointment
+);
 
-// Update an appointment
-router.put('/:id', appointmentController.updateAppointment);
+// UPDATE AN APPOINTMENT
+router.put(
+    '/:id',
+    requireClinicStaff,
+    appointmentController.updateAppointment
+);
 
-// Delete an appointment
-router.delete('/:id', appointmentController.deleteAppointment);
+// DELETE AN APPOINTMENT
+router.delete(
+    '/:id',
+    requireClinicStaff,
+    appointmentController.deleteAppointment
+);
 
 module.exports = router;

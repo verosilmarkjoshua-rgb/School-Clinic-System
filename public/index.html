@@ -37,37 +37,39 @@
     <div class="flex min-h-screen">
 
         <!-- SIDEBAR -->
-        <aside class="bg-white w-64 p-5 shadow">
-            <h2 class="text-lg font-bold text-gray-700 mb-5">
-                Navigation
-            </h2>
+       
+<aside class="bg-white w-64 p-5 shadow">
+    <h2 class="text-lg font-bold text-gray-700 mb-5">
+        Navigation
+    </h2>
 
-            <nav class="space-y-3">
-                <a href="#" class="block bg-blue-100 text-blue-700 p-3 rounded-lg font-semibold">
-                    Dashboard
-                </a>
+    <nav class="space-y-3">
+        <a href="/" class="block bg-blue-100 text-blue-700 p-3 rounded-lg font-semibold">
+            Dashboard
+        </a>
 
-                <a href="#" class="block text-gray-600 p-3 hover:bg-gray-100 rounded-lg">
-                    Appointments
-                </a>
+        <a href="/appointments.html" class="block text-gray-600 p-3 hover:bg-gray-100 rounded-lg">
+            Appointments
+        </a>
 
-                <a href="#" class="block text-gray-600 p-3 hover:bg-gray-100 rounded-lg">
-                    Patient Queue
-                </a>
+        <a href="/queue.html" class="block text-gray-600 p-3 hover:bg-gray-100 rounded-lg">
+            Patient Queue
+        </a>
 
-                <a href="#" class="block text-gray-600 p-3 hover:bg-gray-100 rounded-lg">
-                    Consultation Notes
-                </a>
+        <a href="/consultations.html" class="block text-gray-600 p-3 hover:bg-gray-100 rounded-lg">
+            Consultation Notes
+        </a>
 
-                <a href="#" class="block text-gray-600 p-3 hover:bg-gray-100 rounded-lg">
-                    Medicine Dispensing
-                </a>
+        <a href="/medicines.html" class="block text-gray-600 p-3 hover:bg-gray-100 rounded-lg">
+            Medicine Dispensing
+        </a>
 
-                <a href="#" class="block text-gray-600 p-3 hover:bg-gray-100 rounded-lg">
-                    Monthly Statistics
-                </a>
-            </nav>
-        </aside>
+        <a href="/statistics.html" class="block text-gray-600 p-3 hover:bg-gray-100 rounded-lg">
+            Monthly Statistics
+        </a>
+    </nav>
+</aside>
+
 
         <!-- MAIN CONTENT -->
         <main class="flex-1 p-8">
@@ -101,43 +103,49 @@
             </div>
 
             <!-- QUICK ACCESS -->
-            <section class="mt-10">
-                <h2 class="text-xl font-bold text-gray-800 mb-5">
-                    Clinic Management
-                </h2>
+           
+<section class="mt-10">
+    <h2 class="text-xl font-bold text-gray-800 mb-5">
+        Clinic Management
+    </h2>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 
-                    <div class="bg-white p-6 rounded-xl shadow">
-                        <h3 class="font-bold text-lg">Appointment Booking</h3>
-                        <p class="text-gray-500 mt-2">
-                            Manage student clinic appointments.
-                        </p>
-                    </div>
+        <a href="/appointments.html"
+            class="block bg-white p-6 rounded-xl shadow hover:shadow-lg hover:bg-blue-50 transition">
+            <h3 class="font-bold text-lg">Appointment Booking</h3>
+            <p class="text-gray-500 mt-2">
+                Manage student clinic appointments.
+            </p>
+        </a>
 
-                    <div class="bg-white p-6 rounded-xl shadow">
-                        <h3 class="font-bold text-lg">Patient Queue</h3>
-                        <p class="text-gray-500 mt-2">
-                            Monitor walk-in patients and their queue status.
-                        </p>
-                    </div>
+        <a href="/queue.html"
+            class="block bg-white p-6 rounded-xl shadow hover:shadow-lg hover:bg-blue-50 transition">
+            <h3 class="font-bold text-lg">Patient Queue</h3>
+            <p class="text-gray-500 mt-2">
+                Monitor walk-in patients and their queue status.
+            </p>
+        </a>
 
-                    <div class="bg-white p-6 rounded-xl shadow">
-                        <h3 class="font-bold text-lg">Consultation Records</h3>
-                        <p class="text-gray-500 mt-2">
-                            Manage student consultation notes.
-                        </p>
-                    </div>
+        <a href="/consultations.html"
+            class="block bg-white p-6 rounded-xl shadow hover:shadow-lg hover:bg-blue-50 transition">
+            <h3 class="font-bold text-lg">Consultation Records</h3>
+            <p class="text-gray-500 mt-2">
+                Manage student consultation notes.
+            </p>
+        </a>
 
-                    <div class="bg-white p-6 rounded-xl shadow">
-                        <h3 class="font-bold text-lg">Medicine Dispensing</h3>
-                        <p class="text-gray-500 mt-2">
-                            View and record dispensed medicines.
-                        </p>
-                    </div>
+        <a href="/medicines.html"
+            class="block bg-white p-6 rounded-xl shadow hover:shadow-lg hover:bg-blue-50 transition">
+            <h3 class="font-bold text-lg">Medicine Dispensing</h3>
+            <p class="text-gray-500 mt-2">
+                View and record dispensed medicines.
+            </p>
+        </a>
 
-                </div>
-            </section>
+    </div>
+</section>
+
 
         </main>
     </div>

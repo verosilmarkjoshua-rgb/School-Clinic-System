@@ -4,6 +4,7 @@ const session = require('express-session');
 const dbPromise = require('./config/db');
 require('dotenv').config();
 
+// IMPORT ROUTES
 const studentRoutes = require('./routes/studentRoutes');
 const appointmentRoutes = require('./routes/appointmentRoutes');
 const queueRoutes = require('./routes/queueRoutes');
@@ -19,19 +20,7 @@ const PORT = process.env.PORT || 3000;
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-
-// PROTECT THE DASHBOARD
-app.use((req, res, next) => {
-    if (req.path === '/' || req.path === '/index.html') {
-        if (!req.session || !req.session.staff) {
-            return res.redirect('/login.html');
-        }
-    }
-
-    next();
-});
-app.use(express.static('public'));
-
+// SESSION MIDDLEWARE
 app.use(session({
     secret: process.env.SESSION_SECRET,
     resave: false,
@@ -44,6 +33,32 @@ app.use(session({
     }
 }));
 
+// PROTECT THE DASHBOARD
+
+// PROTECT DASHBOARD AND CLINIC STAFF PAGES
+const protectedPages = [
+    '/',
+    '/index.html',
+    '/appointments.html',
+    '/queue.html',
+    '/consultations.html',
+    '/medicines.html',
+    '/statistics.html'
+];
+
+app.use((req, res, next) => {
+    if (protectedPages.includes(req.path)) {
+        if (!req.session || !req.session.staff) {
+            return res.redirect('/login.html');
+        }
+    }
+
+    next();
+});
+
+
+// SERVE FRONTEND FILES
+app.use(express.static('public'));
 
 // API ROUTES
 app.use('/api/students', studentRoutes);
@@ -63,6 +78,7 @@ app.get('/', (req, res) => {
 app.get('/test-db', async (req, res) => {
     try {
         const db = await dbPromise;
+
         const result = await db.get(
             "SELECT datetime('now') AS serverTime"
         );
@@ -71,6 +87,7 @@ app.get('/test-db', async (req, res) => {
             message: 'SQLite database connected successfully!',
             serverTime: result.serverTime
         });
+
     } catch (error) {
         console.error(error.message);
 

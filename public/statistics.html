@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monthly Statistics - School Clinic System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 min-h-screen">
+
+    <header class="bg-blue-800 text-white p-5">
+        <h1 class="text-2xl font-bold">Monthly Clinic Statistics</h1>
+    </header>
+
+    <main class="max-w-6xl mx-auto p-6">
+
+        <a href="/" class="text-blue-600 hover:underline">
+            ← Back to Dashboard
+        </a>
+
+        <section class="bg-white rounded-lg shadow p-6 mt-5">
+
+            <h2 class="text-xl font-bold mb-4">
+                Select Report Month
+            </h2>
+
+            <div class="flex gap-3 items-center">
+                <input
+                    type="month"
+                    id="reportMonth"
+                    class="border rounded p-2"
+                >
+
+                <button
+                    id="generateReport"
+                    class="bg-blue-700 text-white px-5 py-2 rounded hover:bg-blue-800"
+                >
+                    Generate Report
+                </button>
+            </div>
+
+        </section>
+
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-5 mt-6">
+
+            <div class="bg-white rounded-lg shadow p-6">
+                <h3 class="text-gray-500 font-semibold">
+                    Total Clinic Visits
+                </h3>
+                <p id="totalVisits" class="text-3xl font-bold text-blue-700 mt-2">
+                    0
+                </p>
+            </div>
+
+            <div class="bg-white rounded-lg shadow p-6">
+                <h3 class="text-gray-500 font-semibold">
+                    Appointment Visits
+                </h3>
+                <p id="appointmentVisits" class="text-3xl font-bold text-green-600 mt-2">
+                    0
+                </p>
+            </div>
+
+            <div class="bg-white rounded-lg shadow p-6">
+                <h3 class="text-gray-500 font-semibold">
+                    Walk-in Visits
+                </h3>
+                <p id="walkInVisits" class="text-3xl font-bold text-orange-600 mt-2">
+                    0
+                </p>
+            </div>
+
+        </section>
+
+        <section class="bg-white rounded-lg shadow p-6 mt-6">
+
+            <h2 class="text-xl font-bold mb-4">
+                Monthly Report Summary
+            </h2>
+
+            <p id="reportMonthLabel" class="text-gray-600">
+                No report generated yet.
+            </p>
+
+        </section>
+
+    </main>
+
+    <script>
+// GENERATE MONTHLY STATISTICS
+async function loadStatistics(month) {
+    try {
+        const response = await fetch(
+            `/api/statistics/monthly?month=${month}`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            alert(data.message);
+            return;
+        }
+
+        document.getElementById('totalVisits').textContent =
+            data.statistics.total_visits;
+
+        document.getElementById('appointmentVisits').textContent =
+            data.statistics.appointment_visits;
+
+        document.getElementById('walkInVisits').textContent =
+            data.statistics.walk_in_visits;
+
+        document.getElementById('reportMonthLabel').textContent =
+            `Monthly report for ${data.month}`;
+
+    } catch (error) {
+        alert('Unable to generate monthly statistics.');
+    }
+}
+
+// SET CURRENT MONTH
+const monthInput = document.getElementById('reportMonth');
+
+const currentMonth = new Date().toISOString().slice(0, 7);
+
+monthInput.value = currentMonth;
+
+// GENERATE REPORT BUTTON
+document.getElementById('generateReport').addEventListener('click', () => {
+    if (!monthInput.value) {
+        alert('Please select a report month.');
+        return;
+    }
+
+    loadStatistics(monthInput.value);
+});
+
+// LOAD CURRENT MONTH REPORT WHEN PAGE OPENS
+loadStatistics(currentMonth);
+</script>
+
+</body>
+</html>
