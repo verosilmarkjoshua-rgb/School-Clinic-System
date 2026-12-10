@@ -1,5 +1,45 @@
 
 const dbPromise = require('../config/db');
+const bcrypt = require('bcrypt');
+
+async function createStaffAccount(db, prefix, role) {
+    const firstName = process.env[`${prefix}_FIRST_NAME`];
+    const lastName = process.env[`${prefix}_LAST_NAME`];
+    const email = process.env[`${prefix}_EMAIL`];
+    const password = process.env[`${prefix}_PASSWORD`];
+
+    if (!firstName || !lastName || !email || !password) {
+        throw new Error(
+            `Missing environment variables for ${role} account.`
+        );
+    }
+
+    const existingStaff = await db.get(
+        'SELECT id FROM clinic_staff WHERE email = ?',
+        [email]
+    );
+
+    if (existingStaff) {
+        console.log(`${role} account already exists.`);
+        return;
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    await db.run(`
+        INSERT INTO clinic_staff
+        (first_name, last_name, email, password, role)
+        VALUES (?, ?, ?, ?, ?)
+    `, [
+        firstName,
+        lastName,
+        email,
+        hashedPassword,
+        role
+    ]);
+
+    console.log(`${role} account created successfully!`);
+}
 
 async function initializeDatabase() {
     const db = await dbPromise;
@@ -89,6 +129,9 @@ async function initializeDatabase() {
                 REFERENCES clinic_staff(id) ON DELETE CASCADE
         );
     `);
+
+    await createStaffAccount(db, 'STAFF', 'nurse');
+    await createStaffAccount(db, 'PHYSICIAN', 'physician');
 
     console.log('Database initialized successfully!');
 }
