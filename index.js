@@ -1,12 +1,12 @@
 
+require('dotenv').config({ quiet: true });
+
 const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
 const session = require('express-session');
 const dbPromise = require('./config/db');
 const initializeDatabase = require('./database/initDatabase');
-
-require('dotenv').config({ quiet: true });
 
 // IMPORT ROUTES
 const studentRoutes = require('./routes/studentRoutes');

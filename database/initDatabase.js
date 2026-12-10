@@ -2,11 +2,24 @@
 const dbPromise = require('../config/db');
 const bcrypt = require('bcrypt');
 
-async function createStaffAccount(db, prefix, role) {
+async function createStaffAccount(db, prefix, role, optional = false) {
     const firstName = process.env[`${prefix}_FIRST_NAME`];
     const lastName = process.env[`${prefix}_LAST_NAME`];
     const email = process.env[`${prefix}_EMAIL`];
     const password = process.env[`${prefix}_PASSWORD`];
+
+    if (
+        optional &&
+        !firstName &&
+        !lastName &&
+        !email &&
+        !password
+    ) {
+        console.warn(
+            `${role} account configuration is missing; skipping automatic account creation.`
+        );
+        return;
+    }
 
     if (!firstName || !lastName || !email || !password) {
         throw new Error(
@@ -131,7 +144,7 @@ async function initializeDatabase() {
     `);
 
     await createStaffAccount(db, 'STAFF', 'nurse');
-    await createStaffAccount(db, 'PHYSICIAN', 'physician');
+    await createStaffAccount(db, 'PHYSICIAN', 'physician', true);
 
     console.log('Database initialized successfully!');
 }
