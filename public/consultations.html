@@ -4,25 +4,53 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Consultation Notes - School Clinic System</title>
+    <title>MediQueue - Consultation Notes</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/styles.css">
 </head>
 
-<body class="bg-gray-100 min-h-screen">
+<body class="bg-slate-50 min-h-screen">
 
-    <header class="bg-blue-800 text-white p-5">
-        <h1 class="text-2xl font-bold">Consultation Notes Management</h1>
+    <header class="bg-blue-700 text-white p-5 shadow flex justify-between items-center">
+        <div class="flex items-center gap-3">
+            <img src="/images/logo.png" alt="" aria-hidden="true" class="h-24 w-24 object-contain">
+            <div>
+                <h1 class="text-4xl font-bold text-amber-300">MediQueue</h1>
+                <p class="text-sm text-blue-100">Appointment and Patient Queue Management</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-4">
+            <div class="flex items-center gap-2 text-blue-50">
+                <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 21a8 8 0 0 0-16 0"></path>
+                    <circle cx="12" cy="8" r="4"></circle>
+                </svg>
+                <span id="staffAccountName" class="font-semibold">Loading account...</span>
+            </div>
+            <button id="logoutButton" class="bg-slate-100 text-blue-900 px-5 py-2 rounded-lg font-semibold hover:bg-slate-200">
+                Logout
+            </button>
+        </div>
     </header>
 
-    <main class="max-w-6xl mx-auto p-6">
+    <div class="flex min-h-screen">
+        <aside class="bg-blue-900 w-64 p-5 border-r border-blue-800 shadow-sm">
+            <h2 class="text-xl font-bold text-blue-50 mb-5">Navigation</h2>
+            <nav class="space-y-3">
+                <a href="/" data-nav-link class="block text-gray-600 p-3 hover:bg-gray-100 rounded-lg">Dashboard</a>
+                <a href="/appointments.html" data-nav-link class="block text-gray-600 p-3 hover:bg-gray-100 rounded-lg">Appointments</a>
+                <a href="/queue.html" data-nav-link class="block text-gray-600 p-3 hover:bg-gray-100 rounded-lg">Patient Queue</a>
+                <a href="/consultations.html" data-nav-link class="block text-gray-600 p-3 hover:bg-gray-100 rounded-lg">Consultation Notes</a>
+                <a href="/medicines.html" data-nav-link class="block text-gray-600 p-3 hover:bg-gray-100 rounded-lg">Medicine Dispensing</a>
+                <a href="/statistics.html" data-nav-link class="block text-gray-600 p-3 hover:bg-gray-100 rounded-lg">Monthly Statistics</a>
+            </nav>
+        </aside>
 
-        <a href="/" class="text-blue-600 hover:underline">
-            ← Back to Dashboard
-        </a>
+    <main class="flex-1 p-8">
+        <h2 class="text-3xl font-bold text-gray-800 mb-6">Consultation Notes Management</h2>
+        <section class="bg-blue-50 rounded-lg shadow p-6 mt-5">
 
-        <section class="bg-white rounded-lg shadow p-6 mt-5">
-
-            <h2 class="text-xl font-bold mb-4">
+            <h2 class="text-2xl font-bold mb-4">
                 Record Consultation Notes
             </h2>
 
@@ -85,9 +113,9 @@
 
         </section>
 
-        <section class="bg-white rounded-lg shadow p-6 mt-6">
+        <section class="bg-blue-50 rounded-lg shadow p-6 mt-6">
 
-            <h2 class="text-xl font-bold mb-4">
+            <h2 class="text-2xl font-bold mb-4">
                 Consultation Records
             </h2>
 
@@ -95,7 +123,7 @@
                 <table class="w-full text-left border-collapse">
 
                     <thead>
-                        <tr class="bg-gray-200">
+                        <tr class="bg-slate-200">
                             <th class="p-3">Student Name</th>
                             <th class="p-3">Staff Name</th>
                             <th class="p-3">Notes</th>
@@ -117,7 +145,9 @@
         </section>
 
     </main>
+    </div>
 
+<script src="/navigation.js"></script>
 <script>
 
 // LOAD CONSULTATION RECORDS

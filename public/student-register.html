@@ -4,20 +4,25 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Registration</title>
+    <title>MediQueue - Student Registration</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/styles.css">
 </head>
 
-<body class="bg-blue-50 min-h-screen flex items-center justify-center p-4">
+<body class="mediqueue-background min-h-screen flex items-center justify-center p-4">
 
-    <div class="bg-white w-full max-w-lg p-8 rounded-2xl shadow-lg">
+    <div class="bg-blue-50 w-full max-w-lg p-8 rounded-2xl shadow-lg">
 
         <!-- HEADER -->
         <div class="text-center mb-8">
-            <div class="text-5xl mb-3">🏥</div>
+            <img
+                src="/images/logo.png"
+                alt="MediQueue logo"
+                class="mediqueue-logo object-contain mx-auto mb-3"
+            >
 
-            <h1 class="text-2xl font-bold text-blue-800">
-                School Clinic System
+            <h1 class="text-3xl font-bold text-blue-800">
+                MediQueue
             </h1>
 
             <p class="text-gray-500 mt-2">
@@ -184,7 +189,7 @@
                         ' You can now book your appointment.';
 
                     message.className =
-                        'text-center mt-5 text-sm font-medium text-green-600';
+                        'text-center mt-5 text-sm font-medium text-green-700';
 
                     registrationForm.reset();
 
@@ -192,7 +197,7 @@
                     message.textContent = result.message;
 
                     message.className =
-                        'text-center mt-5 text-sm font-medium text-red-600';
+                        'text-center mt-5 text-sm font-medium text-red-700';
                 }
 
             } catch (error) {
@@ -200,7 +205,7 @@
                     'Unable to connect to the server.';
 
                 message.className =
-                    'text-center mt-5 text-sm font-medium text-red-600';
+                    'text-center mt-5 text-sm font-medium text-red-700';
             }
         });
     </script>
