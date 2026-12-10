@@ -5,6 +5,12 @@ const router = express.Router();
 const appointmentController = require('../controllers/appointmentController');
 const { requireClinicStaff } = require('../middleware/authMiddleware');
 
+// PUBLIC STUDENT APPOINTMENT BOOKING
+router.post(
+    '/student-booking',
+    appointmentController.bookStudentAppointment
+);
+
 // GET ALL APPOINTMENTS
 router.get(
     '/',

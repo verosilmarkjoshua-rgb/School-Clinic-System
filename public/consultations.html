@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -29,16 +30,21 @@
 
                 <div>
                     <label class="block font-semibold mb-2">
-                        Student ID
+                        Student School ID
                     </label>
 
                     <input
-                        type="number"
+                        type="text"
                         id="studentId"
                         class="w-full border rounded p-2"
-                        placeholder="Enter Student ID"
+                        placeholder="Example: 23-LN-5177"
+                        autocomplete="off"
                         required
                     >
+
+                    <p class="text-sm text-gray-500 mt-1">
+                        Enter the student's actual school ID.
+                    </p>
                 </div>
 
                 <div>
@@ -97,7 +103,13 @@
                         </tr>
                     </thead>
 
-                    <tbody id="consultationTable"></tbody>
+                    <tbody id="consultationTable">
+                        <tr>
+                            <td colspan="4" class="p-4 text-center">
+                                Loading consultation records...
+                            </td>
+                        </tr>
+                    </tbody>
 
                 </table>
             </div>
@@ -107,6 +119,7 @@
     </main>
 
 <script>
+
 // LOAD CONSULTATION RECORDS
 async function loadConsultations() {
     try {
@@ -121,21 +134,32 @@ async function loadConsultations() {
         const table = document.getElementById('consultationTable');
         table.innerHTML = '';
 
+        if (!data.notes || data.notes.length === 0) {
+            table.innerHTML = `
+                <tr>
+                    <td colspan="4" class="p-4 text-center text-gray-500">
+                        No consultation records found.
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
         data.notes.forEach(note => {
             const row = document.createElement('tr');
             row.className = 'border-b';
 
             const values = [
-    `${note.student_first_name} ${note.student_last_name}`,
-    `${note.staff_first_name} ${note.staff_last_name}`,
-    note.notes,
-    note.created_at
-];
+                `${note.student_first_name} ${note.student_last_name}`,
+                `${note.staff_first_name} ${note.staff_last_name}`,
+                note.notes,
+                note.created_at
+            ];
 
             values.forEach(value => {
                 const cell = document.createElement('td');
                 cell.className = 'p-3';
-                cell.textContent = value;
+                cell.textContent = value || '';
                 row.appendChild(cell);
             });
 
@@ -143,17 +167,19 @@ async function loadConsultations() {
         });
 
     } catch (error) {
+        console.error('Error loading consultations:', error);
         alert('Unable to load consultation records.');
     }
 }
+
 
 // SAVE CONSULTATION NOTES
 document.getElementById('consultationForm').addEventListener('submit', async (event) => {
     event.preventDefault();
 
-    const student_id = document.getElementById('studentId').value;
+    const student_id = document.getElementById('studentId').value.trim();
     const appointmentValue = document.getElementById('appointmentId').value;
-    const notes = document.getElementById('notes').value;
+    const notes = document.getElementById('notes').value.trim();
 
     const appointment_id = appointmentValue
         ? Number(appointmentValue)
@@ -182,12 +208,15 @@ document.getElementById('consultationForm').addEventListener('submit', async (ev
         }
 
     } catch (error) {
+        console.error('Error saving consultation:', error);
         alert('Unable to save consultation notes.');
     }
 });
 
+
 // LOAD RECORDS WHEN PAGE OPENS
 loadConsultations();
+
 </script>
 
 </body>

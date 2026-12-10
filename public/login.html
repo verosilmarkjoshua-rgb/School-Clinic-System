@@ -65,8 +65,36 @@
 
         </form>
 
+        <!-- STUDENT LINKS -->
+        <div class="text-center mt-6 border-t pt-5">
+
+            <p class="text-gray-600 mb-2">
+                Are you a new student?
+            </p>
+
+            <a
+                href="/student-register.html"
+                class="text-blue-700 font-semibold hover:underline"
+            >
+                Register Here
+            </a>
+
+            <p class="text-gray-600 mt-5 mb-2">
+                Already registered?
+            </p>
+
+            <a
+                href="/student-booking.html"
+                class="text-blue-700 font-semibold hover:underline"
+            >
+                Book a Clinic Appointment
+            </a>
+
+        </div>
+
         <p id="message" class="text-center mt-4 text-sm"></p>
 
+        <!-- BACK TO DASHBOARD -->
         <div class="text-center mt-6">
             <a href="/" class="text-blue-700 hover:underline">
                 Back to Dashboard
@@ -75,53 +103,51 @@
 
     </div>
 
-</body>
+    <script>
+        const loginForm = document.getElementById('loginForm');
+        const message = document.getElementById('message');
 
+        loginForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
 
-<script>
-    const loginForm = document.getElementById('loginForm');
-    const message = document.getElementById('message');
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
 
-    loginForm.addEventListener('submit', async (event) => {
-        event.preventDefault();
+            try {
+                const response = await fetch('/api/staff/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email, password })
+                });
 
-        const email = document.getElementById('email').value;
-        const password = document.getElementById('password').value;
+                const data = await response.json();
 
-        try {
-            const response = await fetch('/api/staff/login', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({ email, password })
-            });
+                if (response.ok) {
+                    message.textContent = data.message;
+                    message.className =
+                        'text-center mt-4 text-sm text-green-600';
 
-            const data = await response.json();
+                    setTimeout(() => {
+                        window.location.href = '/';
+                    }, 1000);
 
-            if (response.ok) {
-                message.textContent = data.message;
-                message.className = 'text-center mt-4 text-sm text-green-600';
+                } else {
+                    message.textContent = data.message;
+                    message.className =
+                        'text-center mt-4 text-sm text-red-600';
+                }
 
-                setTimeout(() => {
-                    window.location.href = '/';
-                }, 1000);
+            } catch (error) {
+                message.textContent =
+                    'Unable to connect to the server.';
 
-            } else {
-                message.textContent = data.message;
-                message.className = 'text-center mt-4 text-sm text-red-600';
+                message.className =
+                    'text-center mt-4 text-sm text-red-600';
             }
+        });
+    </script>
 
-        } catch (error) {
-            message.textContent = 'Unable to connect to the server.';
-            message.className = 'text-center mt-4 text-sm text-red-600';
-        }
-    });
-</script>
-
-
-
-
-
-
+</body>
 </html>

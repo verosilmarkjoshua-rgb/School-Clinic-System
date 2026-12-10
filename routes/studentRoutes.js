@@ -1,18 +1,16 @@
+
 const express = require('express');
 const router = express.Router();
 
 const studentController = require('../controllers/studentController');
+const { requireClinicStaff } = require('../middleware/authMiddleware');
 
-// Get all students
-router.get('/', studentController.getAllStudents);
-
-// Create a new student
+// PUBLIC STUDENT REGISTRATION
 router.post('/', studentController.createStudent);
 
-// Update student information
-router.put('/:id', studentController.updateStudent);
-
-// Delete a student
-router.delete('/:id', studentController.deleteStudent);
+// STAFF-ONLY STUDENT MANAGEMENT
+router.get('/', requireClinicStaff, studentController.getAllStudents);
+router.put('/:id', requireClinicStaff, studentController.updateStudent);
+router.delete('/:id', requireClinicStaff, studentController.deleteStudent);
 
 module.exports = router;

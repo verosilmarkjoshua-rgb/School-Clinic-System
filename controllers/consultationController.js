@@ -1,3 +1,4 @@
+
 const dbPromise = require('../config/db');
 
 // CREATE CONSULTATION NOTE
@@ -6,7 +7,7 @@ exports.createNote = async (req, res) => {
         const { student_id, appointment_id, notes } = req.body;
         const staff_id = req.session.staff.id;
 
-        if (!student_id || !notes) {
+        if (!student_id || !String(student_id).trim() || !notes) {
             return res.status(400).json({
                 message: 'Student ID and consultation notes are required.'
             });
@@ -14,21 +15,26 @@ exports.createNote = async (req, res) => {
 
         const db = await dbPromise;
 
+        // Find student using the actual school Student ID
         const student = await db.get(
-            'SELECT id FROM students WHERE id = ?',
-            [student_id]
+            'SELECT id FROM students WHERE student_id = ?',
+            [String(student_id).trim()]
         );
 
         if (!student) {
             return res.status(404).json({
-                message: 'Student not found.'
+                message: 'Student not found. Please check the school Student ID.'
             });
         }
 
+        // Use the internal database ID for related records
+        const internalStudentId = student.id;
+
         if (appointment_id) {
             const appointment = await db.get(
-                'SELECT id FROM appointments WHERE id = ? AND student_id = ?',
-                [appointment_id, student_id]
+                `SELECT id FROM appointments
+                 WHERE id = ? AND student_id = ?`,
+                [appointment_id, internalStudentId]
             );
 
             if (!appointment) {
@@ -43,7 +49,7 @@ exports.createNote = async (req, res) => {
             (student_id, staff_id, appointment_id, notes)
             VALUES (?, ?, ?, ?)
         `, [
-            student_id,
+            internalStudentId,
             staff_id,
             appointment_id || null,
             notes
@@ -62,6 +68,7 @@ exports.createNote = async (req, res) => {
         });
     }
 };
+
 
 // GET ALL CONSULTATION NOTES
 exports.getAllNotes = async (req, res) => {

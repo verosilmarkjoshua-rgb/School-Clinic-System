@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Patient Queue - School Clinic System</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="/socket.io/socket.io.js"></script>
 </head>
 
 <body class="bg-gray-100 min-h-screen">
@@ -15,6 +16,9 @@
         <p class="text-sm text-blue-100">
             Monitor and manage student walk-in patients
         </p>
+        <p id="connectionStatus" class="text-sm mt-2">
+            Connecting to live queue...
+        </p>
     </header>
 
     <main class="p-6">
@@ -23,33 +27,54 @@
             ← Back to Dashboard
         </a>
 
-        <section class="bg-white rounded-lg shadow p-6 mt-5">
-            <h2 class="text-xl font-bold mb-4">
-                Walk-in Patient Queue
+        <!-- NOW SERVING DISPLAY -->
+        <section class="bg-blue-700 text-white rounded-lg shadow p-6 mt-5">
+            <h2 class="text-xl font-bold mb-3">
+                Now Serving
             </h2>
 
-            <form id="walkInForm" class="mb-6 flex gap-3">
-    <input
-        type="number"
-        id="studentId"
-        placeholder="Enter Student ID"
-        class="border rounded p-2 flex-1"
-        required
-    >
+            <div id="nowServing">
+                <p class="text-blue-100">
+                    Checking current queue...
+                </p>
+            </div>
+        </section>
 
-    <button
-        type="submit"
-        class="bg-green-600 text-white px-4 py-2 rounded"
-    >
-        Add Walk-in Patient
-    </button>
-</form>
+        <section class="bg-white rounded-lg shadow p-6 mt-5">
+            <h2 class="text-xl font-bold mb-4">
+                Patient Queue
+            </h2>
 
+            <!-- WALK-IN FORM -->
+            <form id="walkInForm" class="mb-6 flex flex-wrap gap-3">
+
+                <input
+                    type="text"
+                    id="studentId"
+                    placeholder="Enter Student ID (e.g. 23-LN-5177)"
+                    pattern="[0-9]{2}-[A-Za-z]{2}-[0-9]{4}"
+                    title="Enter Student ID in this format: 23-LN-5177"
+                    class="border rounded p-2 flex-1"
+                    required
+                >
+
+                <button
+                    type="submit"
+                    class="bg-green-600 text-white px-4 py-2 rounded"
+                >
+                    Add Walk-in Patient
+                </button>
+
+            </form>
+
+            <!-- QUEUE TABLE -->
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse">
+
                     <thead>
                         <tr class="bg-gray-200">
                             <th class="p-3">Queue Number</th>
+                            <th class="p-3">Student ID</th>
                             <th class="p-3">Student Name</th>
                             <th class="p-3">Queue Type</th>
                             <th class="p-3">Status</th>
@@ -59,11 +84,12 @@
 
                     <tbody id="queueTable">
                         <tr>
-                            <td colspan="4" class="p-4 text-center">
+                            <td colspan="6" class="p-4 text-center">
                                 Loading queue...
                             </td>
                         </tr>
                     </tbody>
+
                 </table>
             </div>
         </section>
@@ -71,78 +97,206 @@
     </main>
 
 <script>
+
+    // CONNECT TO THE LIVE QUEUE SERVER
+    const socket = io();
+
+    const connectionStatus =
+        document.getElementById('connectionStatus');
+
+    socket.on('connect', () => {
+        connectionStatus.textContent =
+            'Live queue connected. Updates are automatic.';
+
+        connectionStatus.className =
+            'text-sm mt-2 text-green-200';
+
+        loadQueue();
+    });
+
+    socket.on('disconnect', () => {
+        connectionStatus.textContent =
+            'Live queue disconnected. Reconnecting...';
+
+        connectionStatus.className =
+            'text-sm mt-2 text-yellow-200';
+    });
+
+    socket.on('connect_error', () => {
+        connectionStatus.textContent =
+            'Unable to connect to live queue. Check your login.';
+
+        connectionStatus.className =
+            'text-sm mt-2 text-red-200';
+    });
+
+    // RECEIVE QUEUE UPDATE NOTIFICATIONS
+    socket.on('queueUpdated', (data) => {
+        console.log('Live queue update received:', data);
+        loadQueue();
+    });
+
+
+    // DISPLAY THE CURRENTLY SERVED PATIENT
+    function displayNowServing(queue) {
+
+        const display = document.getElementById('nowServing');
+
+        const servingPatient = queue.find(patient =>
+            String(patient.status).toLowerCase() === 'serving'
+        );
+
+        if (!servingPatient) {
+
+            display.innerHTML = `
+                <p class="text-blue-100 text-lg">
+                    No patient is currently being served.
+                </p>
+                <p class="text-sm text-blue-200 mt-1">
+                    Update a patient's status to "serving" to display them here.
+                </p>
+            `;
+
+            return;
+        }
+
+        display.innerHTML = `
+            <p class="text-blue-100 text-sm">
+                CURRENT QUEUE NUMBER
+            </p>
+
+            <p class="text-5xl font-bold my-2">
+                #${servingPatient.queue_number}
+            </p>
+
+            <p class="text-xl font-semibold">
+                ${escapeHTML(servingPatient.first_name)}
+                ${escapeHTML(servingPatient.last_name)}
+            </p>
+
+            <p class="text-blue-200 text-sm mt-1">
+                Student ID: ${escapeHTML(servingPatient.school_student_id)}
+            </p>
+        `;
+    }
+
+
+    // ESCAPE HTML TO SAFELY DISPLAY DATABASE VALUES
+    function escapeHTML(value) {
+
+        return String(value ?? '').replace(/[&<>"']/g, character => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#039;'
+        })[character]);
+
+    }
+
+
+    // LOAD PATIENT QUEUE
     async function loadQueue() {
+
         const table = document.getElementById('queueTable');
+        const nowServing = document.getElementById('nowServing');
 
         try {
+
             const response = await fetch('/api/queue');
             const data = await response.json();
 
+            if (!response.ok || !Array.isArray(data.queue)) {
+                throw new Error('Failed to retrieve queue.');
+            }
+
+            // UPDATE NOW SERVING DISPLAY
+            displayNowServing(data.queue);
+
             table.innerHTML = '';
 
-            if (!response.ok || !data.queue || data.queue.length === 0) {
+            if (data.queue.length === 0) {
+
                 table.innerHTML = `
                     <tr>
-                        <td colspan="4" class="p-4 text-center text-gray-500">
+                        <td colspan="6" class="p-4 text-center text-gray-500">
                             No patients in the queue.
                         </td>
                     </tr>
                 `;
+
                 return;
             }
 
             data.queue.forEach(patient => {
+
                 const row = document.createElement('tr');
                 row.className = 'border-b';
 
                 const values = [
                     patient.queue_number,
+                    patient.school_student_id,
                     `${patient.first_name} ${patient.last_name}`,
                     patient.queue_type,
                     patient.status
                 ];
 
                 values.forEach(value => {
+
                     const cell = document.createElement('td');
                     cell.className = 'p-3';
                     cell.textContent = value || '';
+
                     row.appendChild(cell);
+
                 });
 
-                
-// ACTION COLUMN
-const actionCell = document.createElement('td');
-actionCell.className = 'p-3';
+                // ACTION COLUMN
+                const actionCell = document.createElement('td');
+                actionCell.className = 'p-3';
 
-const statusButton = document.createElement('button');
-statusButton.textContent = 'Update Status';
-statusButton.className = 'bg-blue-600 text-white px-3 py-2 rounded';
+                const statusButton = document.createElement('button');
 
-statusButton.addEventListener('click', () => {
-    updateQueueStatus(patient.id);
-});
+                statusButton.textContent = 'Update Status';
+                statusButton.className =
+                    'bg-blue-600 text-white px-3 py-2 rounded';
 
-actionCell.appendChild(statusButton);
-row.appendChild(actionCell);
+                statusButton.addEventListener('click', () => {
+                    updateQueueStatus(patient.id);
+                });
 
-table.appendChild(row);
+                actionCell.appendChild(statusButton);
+                row.appendChild(actionCell);
+
+                table.appendChild(row);
 
             });
 
         } catch (error) {
+
+            console.error('Queue loading error:', error);
+
             table.innerHTML = `
                 <tr>
-                    <td colspan="4" class="p-4 text-center text-red-500">
+                    <td colspan="6" class="p-4 text-center text-red-500">
                         Failed to load patient queue.
                     </td>
                 </tr>
             `;
+
+            nowServing.innerHTML = `
+                <p class="text-red-200">
+                    Unable to retrieve current serving patient.
+                </p>
+            `;
+
         }
     }
 
 
     // UPDATE QUEUE STATUS
     async function updateQueueStatus(id) {
+
         const newStatus = prompt(
             'Enter new status: waiting, serving, or completed'
         );
@@ -151,14 +305,23 @@ table.appendChild(row);
             return;
         }
 
-        const allowedStatuses = ['waiting', 'serving', 'completed'];
+        const allowedStatuses = [
+            'waiting',
+            'serving',
+            'completed'
+        ];
 
         if (!allowedStatuses.includes(newStatus.toLowerCase())) {
-            alert('Invalid status. Please enter waiting, serving, or completed.');
+
+            alert(
+                'Invalid status. Please enter waiting, serving, or completed.'
+            );
+
             return;
         }
 
         try {
+
             const response = await fetch(`/api/queue/${id}/status`, {
                 method: 'PUT',
                 headers: {
@@ -172,56 +335,66 @@ table.appendChild(row);
             const data = await response.json();
 
             if (response.ok) {
+
                 alert('Queue status updated successfully!');
                 loadQueue();
+
             } else {
+
                 alert(data.message || 'Failed to update queue status.');
+
             }
 
         } catch (error) {
+
             alert('Unable to update queue status.');
+
         }
     }
 
-    loadQueue();
 
     // ADD WALK-IN PATIENT
-document.getElementById('walkInForm').addEventListener('submit', async (event) => {
-    event.preventDefault();
+    document.getElementById('walkInForm').addEventListener('submit', async (event) => {
 
-    const student_id = document.getElementById('studentId').value;
+        event.preventDefault();
 
-    try {
-        const response = await fetch('/api/queue/walk-in', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ student_id })
-        });
+        const student_id =
+            document.getElementById('studentId').value.trim();
 
-        const data = await response.json();
+        try {
 
-        alert(data.message);
+            const response = await fetch('/api/queue/walk-in', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ student_id })
+            });
 
-        if (response.ok) {
-            document.getElementById('walkInForm').reset();
-            loadQueue();
+            const data = await response.json();
+
+            alert(data.message);
+
+            if (response.ok) {
+
+                document.getElementById('walkInForm').reset();
+                loadQueue();
+
+            }
+
+        } catch (error) {
+
+            alert('Unable to add walk-in patient.');
+
         }
 
-    } catch (error) {
-        alert('Unable to add walk-in patient.');
-    }
-});
+    });
 
-// AUTOMATIC QUEUE REFRESH EVERY 5 SECONDS
-setInterval(() => {
+
+    // INITIAL QUEUE LOAD
     loadQueue();
-}, 5000);
 
 </script>
 
-
 </body>
-
 </html>

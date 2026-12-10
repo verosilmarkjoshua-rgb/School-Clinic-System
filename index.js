@@ -1,5 +1,7 @@
 
 const express = require('express');
+const http = require('http');
+const { Server } = require('socket.io');
 const session = require('express-session');
 const dbPromise = require('./config/db');
 require('dotenv').config({ quiet: true });
@@ -21,7 +23,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // SESSION MIDDLEWARE
-app.use(session({
+const sessionMiddleware = session({
     secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
@@ -31,9 +33,9 @@ app.use(session({
         secure: process.env.NODE_ENV === 'production',
         maxAge: 1000 * 60 * 60
     }
-}));
+});
 
-// PROTECT THE DASHBOARD
+app.use(sessionMiddleware);
 
 // PROTECT DASHBOARD AND CLINIC STAFF PAGES
 const protectedPages = [
@@ -55,7 +57,6 @@ app.use((req, res, next) => {
 
     next();
 });
-
 
 // SERVE FRONTEND FILES
 app.use(express.static('public'));
@@ -97,9 +98,36 @@ app.get('/test-db', async (req, res) => {
     }
 });
 
-// START SERVER
+// START SERVER WITH SOCKET.IO
 if (require.main === module) {
-    app.listen(PORT, () => {
+    const server = http.createServer(app);
+
+    const io = new Server(server);
+
+    // Share the existing login session with Socket.IO
+    io.engine.use(sessionMiddleware);
+
+    // Only logged-in clinic staff can connect
+    io.use((socket, next) => {
+        if (socket.request.session?.staff) {
+            return next();
+        }
+
+        next(new Error('Unauthorized'));
+    });
+
+    // Make Socket.IO available to API controllers
+    app.set('io', io);
+
+    io.on('connection', (socket) => {
+        console.log('Clinic staff connected to live queue updates.');
+
+        socket.on('disconnect', () => {
+            console.log('Clinic staff disconnected from live queue updates.');
+        });
+    });
+
+    server.listen(PORT, () => {
         console.log(`Server running at http://localhost:${PORT}`);
     });
 }

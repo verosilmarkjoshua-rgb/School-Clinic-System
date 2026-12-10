@@ -11,15 +11,17 @@ exports.getAllStudents = async (req, res) => {
             message: 'Students retrieved successfully!',
             students
         });
+
     } catch (error) {
         console.error(error.message);
+
         res.status(500).json({
             message: 'Failed to retrieve students.'
         });
     }
 };
 
-// CREATE STUDENT
+// STUDENT REGISTRATION
 exports.createStudent = async (req, res) => {
     try {
         const {
@@ -31,29 +33,82 @@ exports.createStudent = async (req, res) => {
             year_level
         } = req.body;
 
-        if (!student_id || !first_name || !last_name || !email) {
+        // CHECK REQUIRED FIELDS
+        if (
+            !student_id?.trim() ||
+            !first_name?.trim() ||
+            !last_name?.trim() ||
+            !email?.trim()
+        ) {
             return res.status(400).json({
                 message: 'Student ID, first name, last name, and email are required.'
             });
         }
 
+        // VALIDATE STUDENT ID FORMAT
+        const studentIdPattern = /^[0-9]{2}-[A-Za-z]{2}-[0-9]{4}$/;
+
+        if (!studentIdPattern.test(student_id.trim())) {
+            return res.status(400).json({
+                message: 'Invalid Student ID format. Example: 23-LN-5177.'
+            });
+        }
+
+        // VALIDATE EMAIL
+        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        if (!emailPattern.test(email.trim())) {
+            return res.status(400).json({
+                message: 'Please enter a valid email address.'
+            });
+        }
+
         const db = await dbPromise;
 
+        // CHECK FOR EXISTING STUDENT ID OR EMAIL
+        const existingStudent = await db.get(
+            `SELECT id FROM students
+             WHERE student_id = ? OR email = ?`,
+            [student_id.trim(), email.trim()]
+        );
+
+        if (existingStudent) {
+            return res.status(409).json({
+                message: 'Student ID or email is already registered.'
+            });
+        }
+
+        // SAVE STUDENT INFORMATION
         const result = await db.run(
             `INSERT INTO students
             (student_id, first_name, last_name, email, course, year_level)
             VALUES (?, ?, ?, ?, ?, ?)`,
-            [student_id, first_name, last_name, email, course, year_level]
+            [
+                student_id.trim(),
+                first_name.trim(),
+                last_name.trim(),
+                email.trim(),
+                course?.trim() || null,
+                year_level ? Number(year_level) : null
+            ]
         );
 
         res.status(201).json({
-            message: 'Student created successfully!',
+            message: 'Student registered successfully!',
             id: result.lastID
         });
+
     } catch (error) {
         console.error(error.message);
+
+        if (error.code === 'SQLITE_CONSTRAINT') {
+            return res.status(409).json({
+                message: 'Student ID or email is already registered.'
+            });
+        }
+
         res.status(500).json({
-            message: 'Failed to create student.'
+            message: 'Failed to register student.'
         });
     }
 };
@@ -62,6 +117,7 @@ exports.createStudent = async (req, res) => {
 exports.updateStudent = async (req, res) => {
     try {
         const { id } = req.params;
+
         const {
             student_id,
             first_name,
@@ -78,7 +134,15 @@ exports.updateStudent = async (req, res) => {
             SET student_id = ?, first_name = ?, last_name = ?,
                 email = ?, course = ?, year_level = ?
             WHERE id = ?`,
-            [student_id, first_name, last_name, email, course, year_level, id]
+            [
+                student_id,
+                first_name,
+                last_name,
+                email,
+                course,
+                year_level,
+                id
+            ]
         );
 
         if (result.changes === 0) {
@@ -90,8 +154,10 @@ exports.updateStudent = async (req, res) => {
         res.status(200).json({
             message: 'Student updated successfully!'
         });
+
     } catch (error) {
         console.error(error.message);
+
         res.status(500).json({
             message: 'Failed to update student.'
         });
@@ -118,8 +184,10 @@ exports.deleteStudent = async (req, res) => {
         res.status(200).json({
             message: 'Student deleted successfully!'
         });
+
     } catch (error) {
         console.error(error.message);
+
         res.status(500).json({
             message: 'Failed to delete student.'
         });
