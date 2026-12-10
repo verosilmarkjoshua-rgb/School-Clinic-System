@@ -30,14 +30,19 @@ CREATE TABLE IF NOT EXISTS appointments (
     appointment_time TIME NOT NULL,
     reason TEXT NOT NULL,
     status TEXT DEFAULT 'pending',
+    appointment_reference TEXT,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
 -- PATIENT QUEUE TABLE
 CREATE TABLE IF NOT EXISTS patient_queue (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
+    student_id INTEGER NOT NULL
+        REFERENCES students(id) ON DELETE CASCADE,
     appointment_id INTEGER REFERENCES appointments(id) ON DELETE CASCADE,
     queue_number INTEGER NOT NULL,
+    queue_type TEXT NOT NULL
+        CHECK (queue_type IN ('appointment', 'walk-in')),
     status TEXT DEFAULT 'waiting',
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );

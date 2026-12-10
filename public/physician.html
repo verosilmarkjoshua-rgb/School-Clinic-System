@@ -4,26 +4,50 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Physician Dashboard - School Clinic System</title>
+    <title>MediQueue - Physician Dashboard</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/styles.css">
 </head>
 
-<body class="bg-gray-100">
+<body class="bg-slate-50 min-h-screen">
 
-    <header class="bg-blue-800 text-white p-5 shadow flex justify-between items-center">
-        <div>
-            <h1 class="text-2xl font-bold">School Clinic System</h1>
-            <p class="text-sm text-blue-100">School Physician Dashboard</p>
+    <header class="bg-blue-700 text-white p-5 shadow flex justify-between items-center">
+        <div class="flex items-center gap-3">
+            <img src="/images/logo.png" alt="" aria-hidden="true" class="h-24 w-24 object-contain">
+            <div>
+                <h1 class="text-4xl font-bold text-amber-300">MediQueue</h1>
+                <p class="text-sm text-blue-100">Appointment and Patient Queue Management</p>
+            </div>
         </div>
 
-        <button id="logoutButton"
-            class="bg-white text-blue-800 px-5 py-2 rounded-lg font-semibold hover:bg-blue-100">
-            Logout
-        </button>
+        <div class="flex items-center gap-4">
+            <div class="flex items-center gap-2 text-blue-50">
+                <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 21a8 8 0 0 0-16 0"></path>
+                    <circle cx="12" cy="8" r="4"></circle>
+                </svg>
+                <span id="staffAccountName" class="font-semibold">Loading account...</span>
+            </div>
+            <button id="logoutButton" class="bg-slate-100 text-blue-900 px-5 py-2 rounded-lg font-semibold hover:bg-slate-200">
+                Logout
+            </button>
+        </div>
     </header>
 
-    <main class="max-w-6xl mx-auto p-8">
+    <div class="flex min-h-screen">
+        <aside class="bg-blue-900 w-64 p-5 border-r border-blue-800 shadow-sm">
+            <h2 class="text-xl font-bold text-blue-50 mb-5">Navigation</h2>
+            <nav class="space-y-3">
+                <a href="/" data-nav-link class="block text-gray-600 p-3 hover:bg-gray-100 rounded-lg">Dashboard</a>
+                <a href="/appointments.html" data-nav-link class="block text-gray-600 p-3 hover:bg-gray-100 rounded-lg">Appointments</a>
+                <a href="/queue.html" data-nav-link class="block text-gray-600 p-3 hover:bg-gray-100 rounded-lg">Patient Queue</a>
+                <a href="/consultations.html" data-nav-link class="block text-gray-600 p-3 hover:bg-gray-100 rounded-lg">Consultation Notes</a>
+                <a href="/medicines.html" data-nav-link class="block text-gray-600 p-3 hover:bg-gray-100 rounded-lg">Medicine Dispensing</a>
+                <a href="/statistics.html" data-nav-link class="block text-gray-600 p-3 hover:bg-gray-100 rounded-lg">Monthly Statistics</a>
+            </nav>
+        </aside>
 
+    <main class="flex-1 p-8">
         <section class="mb-8">
             <h2 class="text-3xl font-bold text-gray-800">
                 Physician Dashboard
@@ -33,19 +57,18 @@
                 Welcome to the School Clinic Medical Management Portal.
             </p>
 
-            <p id="staffName" class="text-blue-800 font-semibold mt-3"></p>
         </section>
 
         <section>
-            <h3 class="text-xl font-bold text-gray-800 mb-5">
+            <h3 class="text-2xl font-bold text-gray-800 mb-5">
                 Clinical Management
             </h3>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 
                 <a href="/appointments.html"
-                    class="bg-white p-6 rounded-xl shadow hover:shadow-lg hover:bg-blue-50">
-                    <h4 class="text-lg font-bold text-blue-800">
+                    class="bg-blue-50 p-6 rounded-xl shadow hover:shadow-lg hover:bg-blue-100">
+                    <h4 class="text-xl font-bold text-blue-800">
                         Appointments
                     </h4>
                     <p class="text-gray-500 mt-2">
@@ -54,8 +77,8 @@
                 </a>
 
                 <a href="/queue.html"
-                    class="bg-white p-6 rounded-xl shadow hover:shadow-lg hover:bg-blue-50">
-                    <h4 class="text-lg font-bold text-blue-800">
+                    class="bg-blue-50 p-6 rounded-xl shadow hover:shadow-lg hover:bg-blue-100">
+                    <h4 class="text-xl font-bold text-blue-800">
                         Patient Queue
                     </h4>
                     <p class="text-gray-500 mt-2">
@@ -64,8 +87,8 @@
                 </a>
 
                 <a href="/consultations.html"
-                    class="bg-white p-6 rounded-xl shadow hover:shadow-lg hover:bg-blue-50">
-                    <h4 class="text-lg font-bold text-blue-800">
+                    class="bg-blue-50 p-6 rounded-xl shadow hover:shadow-lg hover:bg-blue-100">
+                    <h4 class="text-xl font-bold text-blue-800">
                         Medical Consultations
                     </h4>
                     <p class="text-gray-500 mt-2">
@@ -74,8 +97,8 @@
                 </a>
 
                 <a href="/statistics.html"
-                    class="bg-white p-6 rounded-xl shadow hover:shadow-lg hover:bg-blue-50">
-                    <h4 class="text-lg font-bold text-blue-800">
+                    class="bg-blue-50 p-6 rounded-xl shadow hover:shadow-lg hover:bg-blue-100">
+                    <h4 class="text-xl font-bold text-blue-800">
                         Clinic Statistics
                     </h4>
                     <p class="text-gray-500 mt-2">
@@ -87,44 +110,8 @@
         </section>
 
     </main>
+    </div>
 
-    <script>
-        async function loadStaffInformation() {
-            try {
-                const response = await fetch('/api/staff/session');
-                const data = await response.json();
-
-                if (response.ok && data.staff) {
-                    document.getElementById('staffName').textContent =
-                        'Logged in as: Dr. ' +
-                        data.staff.first_name + ' ' +
-                        data.staff.last_name;
-                }
-            } catch (error) {
-                console.error('Unable to load staff information:', error);
-            }
-        }
-
-        loadStaffInformation();
-
-        document.getElementById('logoutButton').addEventListener('click', async () => {
-            try {
-                const response = await fetch('/api/staff/logout', {
-                    method: 'POST'
-                });
-
-                const data = await response.json();
-
-                if (response.ok) {
-                    window.location.href = '/login.html';
-                } else {
-                    alert(data.message);
-                }
-            } catch (error) {
-                alert('Unable to log out. Please try again.');
-            }
-        });
-    </script>
-
+    <script src="/navigation.js"></script>
 </body>
 </html>

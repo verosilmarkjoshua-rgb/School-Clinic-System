@@ -94,7 +94,7 @@ exports.createStudent = async (req, res) => {
         );
 
         res.status(201).json({
-            message: 'Student registered successfully!',
+            message: 'Student created successfully!',
             id: result.lastID
         });
 

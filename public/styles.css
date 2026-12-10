@@ -1,0 +1,99 @@
+body.mediqueue-background {
+    background-image:
+        linear-gradient(rgba(239, 246, 255, 0.76), rgba(239, 246, 255, 0.76)),
+        url('/images/clinic.png');
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-attachment: fixed;
+}
+
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+    background-color: #f1f5f9;
+    color: #1e293b;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #64748b;
+    opacity: 1;
+}
+
+.mediqueue-logo {
+    height: 8.5rem;
+    width: 11.5rem;
+}
+
+.bg-blue-50.rounded-lg,
+.bg-blue-50.rounded-xl,
+.bg-blue-50.rounded-2xl {
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.24);
+    transition: box-shadow 180ms ease;
+}
+
+.navigation-sidebar {
+    flex: 0 0 16rem;
+    overflow-x: hidden;
+    position: relative;
+    transition: flex-basis 240ms ease, padding 240ms ease;
+}
+
+.navigation-sidebar.is-collapsed {
+    flex-basis: 5rem;
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+    width: 5rem;
+}
+
+.navigation-sidebar.is-collapsed > h2 {
+    visibility: hidden;
+}
+
+.navigation-sidebar.is-collapsed [data-nav-link] {
+    justify-content: center;
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+}
+
+.navigation-sidebar.is-collapsed .nav-label {
+    display: none;
+}
+
+.navigation-sidebar-toggle {
+    align-items: center;
+    background: transparent;
+    border: 0;
+    border-radius: 0.5rem;
+    color: #dbeafe;
+    cursor: pointer;
+    display: flex;
+    height: 2rem;
+    justify-content: center;
+    position: absolute;
+    right: 0.75rem;
+    top: 0.75rem;
+    transition: background-color 180ms ease, color 180ms ease;
+    width: 2rem;
+}
+
+.navigation-sidebar-toggle:hover {
+    background-color: #1e40af;
+    color: #ffffff;
+}
+
+.navigation-sidebar-toggle:focus-visible {
+    outline: 2px solid #bfdbfe;
+    outline-offset: 2px;
+}
+
+.navigation-sidebar-toggle svg {
+    height: 1rem;
+    transition: transform 240ms ease;
+    width: 1rem;
+}
+
+.navigation-sidebar.is-collapsed .navigation-sidebar-toggle svg {
+    transform: rotate(180deg);
+}

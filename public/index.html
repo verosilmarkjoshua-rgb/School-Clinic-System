@@ -4,32 +4,45 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>School Clinic System</title>
+    <title>MediQueue - Dashboard</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/styles.css">
 </head>
 
-<body class="bg-gray-100">
+<body class="bg-slate-50 min-h-screen">
 
     <!-- HEADER -->
     
 <header class="bg-blue-700 text-white p-5 shadow flex justify-between items-center">
 
-    <div>
-        <h1 class="text-2xl font-bold">
-            School Clinic System
-        </h1>
+    <div class="flex items-center gap-3">
+        <img src="/images/logo.png" alt="" aria-hidden="true" class="h-24 w-24 object-contain">
+        <div>
+            <h1 class="text-4xl font-bold text-amber-300">
+                MediQueue
+            </h1>
 
-        <p class="text-sm text-blue-100">
-            Appointment and Patient Queue Management
-        </p>
+            <p class="text-sm text-blue-100">
+                Appointment and Patient Queue Management
+            </p>
+        </div>
     </div>
 
-    <button
-        id="logoutButton"
-        class="bg-white text-blue-700 px-5 py-2 rounded-lg font-semibold hover:bg-blue-100"
-    >
-        Logout
-    </button>
+    <div class="flex items-center gap-4">
+        <div class="flex items-center gap-2 text-blue-50">
+            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 21a8 8 0 0 0-16 0"></path>
+                <circle cx="12" cy="8" r="4"></circle>
+            </svg>
+            <span id="staffAccountName" class="font-semibold">Loading account...</span>
+        </div>
+        <button
+            id="logoutButton"
+            class="bg-slate-100 text-blue-900 px-5 py-2 rounded-lg font-semibold hover:bg-slate-200"
+        >
+            Logout
+        </button>
+    </div>
 
 </header>
 
@@ -38,33 +51,33 @@
 
         <!-- SIDEBAR -->
        
-<aside class="bg-white w-64 p-5 shadow">
-    <h2 class="text-lg font-bold text-gray-700 mb-5">
+<aside class="bg-blue-900 w-64 p-5 border-r border-blue-800 shadow-sm">
+    <h2 class="text-xl font-bold text-blue-50 mb-5">
         Navigation
     </h2>
 
     <nav class="space-y-3">
-        <a href="/" class="block bg-blue-100 text-blue-700 p-3 rounded-lg font-semibold">
+        <a href="/" data-nav-link class="block bg-blue-100 text-blue-700 p-3 rounded-lg font-semibold">
             Dashboard
         </a>
 
-        <a href="/appointments.html" class="block text-gray-600 p-3 hover:bg-gray-100 rounded-lg">
+        <a href="/appointments.html" data-nav-link class="block text-gray-600 p-3 hover:bg-gray-100 rounded-lg">
             Appointments
         </a>
 
-        <a href="/queue.html" class="block text-gray-600 p-3 hover:bg-gray-100 rounded-lg">
+        <a href="/queue.html" data-nav-link class="block text-gray-600 p-3 hover:bg-gray-100 rounded-lg">
             Patient Queue
         </a>
 
-        <a href="/consultations.html" class="block text-gray-600 p-3 hover:bg-gray-100 rounded-lg">
+        <a href="/consultations.html" data-nav-link class="block text-gray-600 p-3 hover:bg-gray-100 rounded-lg">
             Consultation Notes
         </a>
 
-        <a href="/medicines.html" class="block text-gray-600 p-3 hover:bg-gray-100 rounded-lg">
+        <a href="/medicines.html" data-nav-link class="block text-gray-600 p-3 hover:bg-gray-100 rounded-lg">
             Medicine Dispensing
         </a>
 
-        <a href="/statistics.html" class="block text-gray-600 p-3 hover:bg-gray-100 rounded-lg">
+        <a href="/statistics.html" data-nav-link class="block text-gray-600 p-3 hover:bg-gray-100 rounded-lg">
             Monthly Statistics
         </a>
     </nav>
@@ -74,30 +87,30 @@
         <!-- MAIN CONTENT -->
         <main class="flex-1 p-8">
 
-            <h2 class="text-2xl font-bold text-gray-800">
+            <h2 class="text-3xl font-bold text-gray-800">
                 Dashboard Overview
             </h2>
 
             <p class="text-gray-500 mt-2 mb-6">
-                Welcome to the School Clinic Management System.
+                Welcome to MediQueue.
             </p>
 
             <!-- STATISTICS CARDS -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
 
-                <div class="bg-white p-6 rounded-xl shadow">
+                <div class="bg-blue-50 p-6 rounded-xl shadow">
                     <p class="text-gray-500">Total Appointments</p>
                    <h3 id="totalAppointments" class="text-3xl font-bold text-blue-700 mt-2">0</h3>
                 </div>
 
-                <div class="bg-white p-6 rounded-xl shadow">
+                <div class="bg-blue-50 p-6 rounded-xl shadow">
                     <p class="text-gray-500">Patients in Queue</p>
-                    <h3 id="patientsInQueue" class="text-3xl font-bold text-orange-500 mt-2">0</h3>
+                    <h3 id="patientsInQueue" class="text-3xl font-bold text-orange-700 mt-2">0</h3>
                 </div>
 
-                <div class="bg-white p-6 rounded-xl shadow">
+                <div class="bg-blue-50 p-6 rounded-xl shadow">
                     <p class="text-gray-500">Completed Visits</p>
-                   <h3 id="completedVisits" class="text-3xl font-bold text-green-600 mt-2">0</h3>
+                   <h3 id="completedVisits" class="text-3xl font-bold text-green-700 mt-2">0</h3>
                 </div>
 
             </div>
@@ -105,39 +118,39 @@
             <!-- QUICK ACCESS -->
            
 <section class="mt-10">
-    <h2 class="text-xl font-bold text-gray-800 mb-5">
+    <h2 class="text-2xl font-bold text-gray-800 mb-5">
         Clinic Management
     </h2>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 
         <a href="/appointments.html"
-            class="block bg-white p-6 rounded-xl shadow hover:shadow-lg hover:bg-blue-50 transition">
-            <h3 class="font-bold text-lg">Appointment Booking</h3>
+            class="block bg-blue-50 p-6 rounded-xl shadow hover:shadow-lg hover:bg-blue-100 transition">
+            <h3 class="font-bold text-xl">Appointment Booking</h3>
             <p class="text-gray-500 mt-2">
                 Manage student clinic appointments.
             </p>
         </a>
 
         <a href="/queue.html"
-            class="block bg-white p-6 rounded-xl shadow hover:shadow-lg hover:bg-blue-50 transition">
-            <h3 class="font-bold text-lg">Patient Queue</h3>
+            class="block bg-blue-50 p-6 rounded-xl shadow hover:shadow-lg hover:bg-blue-100 transition">
+            <h3 class="font-bold text-xl">Patient Queue</h3>
             <p class="text-gray-500 mt-2">
                 Monitor walk-in patients and their queue status.
             </p>
         </a>
 
         <a href="/consultations.html"
-            class="block bg-white p-6 rounded-xl shadow hover:shadow-lg hover:bg-blue-50 transition">
-            <h3 class="font-bold text-lg">Consultation Records</h3>
+            class="block bg-blue-50 p-6 rounded-xl shadow hover:shadow-lg hover:bg-blue-100 transition">
+            <h3 class="font-bold text-xl">Consultation Records</h3>
             <p class="text-gray-500 mt-2">
                 Manage student consultation notes.
             </p>
         </a>
 
         <a href="/medicines.html"
-            class="block bg-white p-6 rounded-xl shadow hover:shadow-lg hover:bg-blue-50 transition">
-            <h3 class="font-bold text-lg">Medicine Dispensing</h3>
+            class="block bg-blue-50 p-6 rounded-xl shadow hover:shadow-lg hover:bg-blue-100 transition">
+            <h3 class="font-bold text-xl">Medicine Dispensing</h3>
             <p class="text-gray-500 mt-2">
                 View and record dispensed medicines.
             </p>
@@ -153,6 +166,7 @@
 </body>
 
 
+<script src="/navigation.js"></script>
 <script>
     async function loadAppointmentCount() {
         try {
@@ -211,28 +225,6 @@ async function loadCompletedVisits() {
 }
 
 loadCompletedVisits();
-
-
-
-document.getElementById('logoutButton').addEventListener('click', async () => {
-    try {
-        const response = await fetch('/api/staff/logout', {
-            method: 'POST'
-        });
-
-        const data = await response.json();
-
-        if (response.ok) {
-            alert(data.message);
-            window.location.href = '/login.html';
-        } else {
-            alert(data.message);
-        }
-
-    } catch (error) {
-        alert('Unable to log out. Please try again.');
-    }
-});
 
 
 
