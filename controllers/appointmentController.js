@@ -61,6 +61,7 @@ exports.createAppointment = async (req, res) => {
 };
 
 // UPDATE APPOINTMENT
+
 exports.updateAppointment = async (req, res) => {
     try {
         const { id } = req.params;
@@ -68,30 +69,46 @@ exports.updateAppointment = async (req, res) => {
 
         const db = await dbPromise;
 
-        const result = await db.run(
-            `UPDATE appointments
-            SET appointment_date = ?, appointment_time = ?,
-                reason = ?, status = ?
-            WHERE id = ?`,
-            [appointment_date, appointment_time, reason, status, id]
+        const existingAppointment = await db.get(
+            'SELECT * FROM appointments WHERE id = ?',
+            [id]
         );
 
-        if (result.changes === 0) {
+        if (!existingAppointment) {
             return res.status(404).json({
                 message: 'Appointment not found.'
             });
         }
 
+        const result = await db.run(
+            `UPDATE appointments
+            SET appointment_date = ?,
+                appointment_time = ?,
+                reason = ?,
+                status = ?
+            WHERE id = ?`,
+            [
+                appointment_date ?? existingAppointment.appointment_date,
+                appointment_time ?? existingAppointment.appointment_time,
+                reason ?? existingAppointment.reason,
+                status ?? existingAppointment.status,
+                id
+            ]
+        );
+
         res.status(200).json({
             message: 'Appointment updated successfully!'
         });
+
     } catch (error) {
         console.error(error.message);
+
         res.status(500).json({
             message: 'Failed to update appointment.'
         });
     }
 };
+
 
 // DELETE APPOINTMENT
 exports.deleteAppointment = async (req, res) => {

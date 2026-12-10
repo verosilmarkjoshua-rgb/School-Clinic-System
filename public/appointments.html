@@ -1,0 +1,222 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appointments - School Clinic System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 min-h-screen">
+
+    <header class="bg-blue-700 text-white p-5">
+        <h1 class="text-2xl font-bold">Appointment Management</h1>
+        <p class="text-sm text-blue-100">
+            View and manage student clinic appointments
+        </p>
+    </header>
+
+    <main class="p-6">
+
+        <a href="/" class="text-blue-700 hover:underline">
+            ← Back to Dashboard
+        </a>
+
+        <section class="bg-white rounded-lg shadow p-6 mt-5">
+            <h2 class="text-xl font-bold mb-4">
+                Student Appointments
+            </h2>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-gray-200">
+                            <th class="p-3">Student Name</th>
+                            <th class="p-3">Date</th>
+                            <th class="p-3">Time</th>
+                            <th class="p-3">Reason</th>
+                            <th class="p-3">Status</th>
+                            <th class="p-3">Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="appointmentTable">
+                        <tr>
+                            <td colspan="6" class="p-4 text-center">
+                                Loading appointments...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+</body>
+
+
+<script>
+    async function loadAppointments() {
+        const table = document.getElementById('appointmentTable');
+
+        try {
+            const response = await fetch('/api/appointments');
+            const data = await response.json();
+
+            table.innerHTML = '';
+
+            if (!response.ok || !data.appointments || data.appointments.length === 0) {
+                table.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="p-4 text-center text-gray-500">
+                            No appointments found.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            data.appointments.forEach(appointment => {
+               
+  const row = document.createElement('tr');
+row.className = 'border-b';
+
+const values = [
+    `${appointment.first_name} ${appointment.last_name}`,
+    appointment.appointment_date,
+    appointment.appointment_time,
+    appointment.reason,
+    appointment.status
+];
+
+values.forEach(value => {
+    const cell = document.createElement('td');
+    cell.className = 'p-3';
+    cell.textContent = value || '';
+    row.appendChild(cell);
+});
+
+const actionCell = document.createElement('td');
+actionCell.className = 'p-3';
+
+const statusButton = document.createElement('button');
+statusButton.textContent = 'Update Status';
+statusButton.className = 'bg-blue-600 text-white px-3 py-2 rounded';
+
+statusButton.addEventListener('click', () => {
+    updateAppointmentStatus(appointment.id);
+});
+
+
+actionCell.appendChild(statusButton);
+
+// DELETE BUTTON
+const deleteButton = document.createElement('button');
+deleteButton.textContent = 'Delete';
+deleteButton.className = 'bg-red-600 text-white px-3 py-2 rounded ml-2';
+
+deleteButton.addEventListener('click', () => {
+    deleteAppointment(appointment.id);
+});
+
+actionCell.appendChild(deleteButton);
+row.appendChild(actionCell);
+
+
+table.appendChild(row);
+
+            });
+
+        } catch (error) {
+            table.innerHTML = `
+                <tr>
+                    <td colspan="6" class="p-4 text-center text-red-500">
+                        Failed to load appointments.
+                    </td>
+                </tr>
+            `;
+        }
+    
+    }
+
+    // UPDATE APPOINTMENT STATUS
+    async function updateAppointmentStatus(id) {
+        const newStatus = prompt(
+            'Enter new appointment status: pending, approved, or completed'
+        );
+
+        if (!newStatus) {
+            return;
+        }
+
+        const allowedStatuses = ['pending', 'approved', 'completed'];
+
+        if (!allowedStatuses.includes(newStatus.toLowerCase())) {
+            alert('Invalid status. Please enter pending, approved, or completed.');
+            return;
+        }
+
+        try {
+            const response = await fetch(`/api/appointments/${id}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    status: newStatus.toLowerCase()
+                })
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                alert('Appointment status updated successfully!');
+                loadAppointments();
+            } else {
+                alert(data.message || 'Failed to update appointment status.');
+            }
+
+        } catch (error) {
+            alert('Unable to update appointment status.');
+        }
+    }
+
+
+    // DELETE APPOINTMENT
+    async function deleteAppointment(id) {
+        const confirmDelete = confirm(
+            'Are you sure you want to delete this appointment?'
+        );
+
+        if (!confirmDelete) {
+            return;
+        }
+
+        try {
+            const response = await fetch(`/api/appointments/${id}`, {
+                method: 'DELETE'
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                alert('Appointment deleted successfully!');
+                loadAppointments();
+            } else {
+                alert(data.message || 'Failed to delete appointment.');
+            }
+
+        } catch (error) {
+            alert('Unable to delete appointment.');
+        }
+    }
+
+
+    // LOAD APPOINTMENTS
+    loadAppointments();
+</script>
+
+</body>
+</html>

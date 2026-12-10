@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medicine Dispensing - School Clinic System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 min-h-screen">
+
+    <header class="bg-blue-800 text-white p-5">
+        <h1 class="text-2xl font-bold">Medicine Dispensing Management</h1>
+    </header>
+
+    <main class="max-w-6xl mx-auto p-6">
+
+        <a href="/" class="text-blue-600 hover:underline">
+            ← Back to Dashboard
+        </a>
+
+        <section class="bg-white rounded-lg shadow p-6 mt-5">
+
+            <h2 class="text-xl font-bold mb-4">
+                Record Medicine Dispensing
+            </h2>
+
+            <form id="medicineForm" class="space-y-4">
+
+                <div>
+                    <label class="block font-semibold mb-2">Student ID</label>
+                    <input
+                        type="number"
+                        id="studentId"
+                        class="w-full border rounded p-2"
+                        placeholder="Enter Student ID"
+                        required
+                    >
+                </div>
+
+                <div>
+                    <label class="block font-semibold mb-2">Medicine Name</label>
+                    <input
+                        type="text"
+                        id="medicineName"
+                        class="w-full border rounded p-2"
+                        placeholder="Enter medicine name"
+                        required
+                    >
+                </div>
+
+                <div>
+                    <label class="block font-semibold mb-2">Quantity</label>
+                    <input
+                        type="number"
+                        id="quantity"
+                        min="1"
+                        class="w-full border rounded p-2"
+                        placeholder="Enter quantity"
+                        required
+                    >
+                </div>
+
+                <div>
+                    <label class="block font-semibold mb-2">Dosage</label>
+                    <input
+                        type="text"
+                        id="dosage"
+                        class="w-full border rounded p-2"
+                        placeholder="Example: 500 mg"
+                    >
+                </div>
+
+                <div>
+                    <label class="block font-semibold mb-2">Instructions</label>
+                    <textarea
+                        id="instructions"
+                        rows="3"
+                        class="w-full border rounded p-2"
+                        placeholder="Enter instructions"
+                    ></textarea>
+                </div>
+
+                <button
+                    type="submit"
+                    class="bg-blue-700 text-white px-5 py-2 rounded hover:bg-blue-800"
+                >
+                    Save Dispensing Record
+                </button>
+
+            </form>
+
+        </section>
+
+        <section class="bg-white rounded-lg shadow p-6 mt-6">
+
+            <h2 class="text-xl font-bold mb-4">
+                Medicine Dispensing History
+            </h2>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+
+                    <thead>
+                        <tr class="bg-gray-200">
+                            <th class="p-3">Student Name</th>
+                            <th class="p-3">Medicine</th>
+                            <th class="p-3">Quantity</th>
+                            <th class="p-3">Dosage</th>
+                            <th class="p-3">Instructions</th>
+                            <th class="p-3">Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="medicineTable"></tbody>
+
+                </table>
+            </div>
+
+        </section>
+
+    </main>
+<script>
+// LOAD MEDICINE DISPENSING HISTORY
+async function loadMedicines() {
+    try {
+        const response = await fetch('/api/medicines');
+        const data = await response.json();
+
+        if (!response.ok) {
+            alert(data.message);
+            return;
+        }
+
+        const table = document.getElementById('medicineTable');
+        table.innerHTML = '';
+
+        data.records.forEach(record => {
+            const row = document.createElement('tr');
+            row.className = 'border-b';
+
+            const values = [
+    `${record.student_first_name} ${record.student_last_name}`,
+    record.medicine_name,
+    record.quantity,
+    record.dosage || '-',
+    record.instructions || '-',
+    record.dispensed_at
+];
+
+            values.forEach(value => {
+                const cell = document.createElement('td');
+                cell.className = 'p-3';
+                cell.textContent = value;
+                row.appendChild(cell);
+            });
+
+            table.appendChild(row);
+        });
+
+    } catch (error) {
+        alert('Unable to load medicine records.');
+    }
+}
+
+// SAVE MEDICINE DISPENSING RECORD
+document.getElementById('medicineForm').addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    const student_id = document.getElementById('studentId').value;
+    const medicine_name = document.getElementById('medicineName').value;
+    const quantity = document.getElementById('quantity').value;
+    const dosage = document.getElementById('dosage').value;
+    const instructions = document.getElementById('instructions').value;
+
+    try {
+        const response = await fetch('/api/medicines', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                student_id,
+                medicine_name,
+                quantity,
+                dosage,
+                instructions
+            })
+        });
+
+        const data = await response.json();
+
+        alert(data.message);
+
+        if (response.ok) {
+            document.getElementById('medicineForm').reset();
+            loadMedicines();
+        }
+
+    } catch (error) {
+        alert('Unable to save medicine dispensing record.');
+    }
+});
+
+// LOAD RECORDS WHEN PAGE OPENS
+loadMedicines();
+</script>
+
+</body>
+</html>

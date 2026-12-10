@@ -19,6 +19,19 @@ const PORT = process.env.PORT || 3000;
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+
+// PROTECT THE DASHBOARD
+app.use((req, res, next) => {
+    if (req.path === '/' || req.path === '/index.html') {
+        if (!req.session || !req.session.staff) {
+            return res.redirect('/login.html');
+        }
+    }
+
+    next();
+});
+app.use(express.static('public'));
+
 app.use(session({
     secret: process.env.SESSION_SECRET,
     resave: false,

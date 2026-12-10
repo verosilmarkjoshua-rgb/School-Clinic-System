@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consultation Notes - School Clinic System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 min-h-screen">
+
+    <header class="bg-blue-800 text-white p-5">
+        <h1 class="text-2xl font-bold">Consultation Notes Management</h1>
+    </header>
+
+    <main class="max-w-6xl mx-auto p-6">
+
+        <a href="/" class="text-blue-600 hover:underline">
+            ← Back to Dashboard
+        </a>
+
+        <section class="bg-white rounded-lg shadow p-6 mt-5">
+
+            <h2 class="text-xl font-bold mb-4">
+                Record Consultation Notes
+            </h2>
+
+            <form id="consultationForm" class="space-y-4">
+
+                <div>
+                    <label class="block font-semibold mb-2">
+                        Student ID
+                    </label>
+
+                    <input
+                        type="number"
+                        id="studentId"
+                        class="w-full border rounded p-2"
+                        placeholder="Enter Student ID"
+                        required
+                    >
+                </div>
+
+                <div>
+                    <label class="block font-semibold mb-2">
+                        Appointment ID (Optional)
+                    </label>
+
+                    <input
+                        type="number"
+                        id="appointmentId"
+                        class="w-full border rounded p-2"
+                        placeholder="Enter Appointment ID"
+                    >
+                </div>
+
+                <div>
+                    <label class="block font-semibold mb-2">
+                        Consultation Notes
+                    </label>
+
+                    <textarea
+                        id="notes"
+                        rows="4"
+                        class="w-full border rounded p-2"
+                        placeholder="Enter consultation details..."
+                        required
+                    ></textarea>
+                </div>
+
+                <button
+                    type="submit"
+                    class="bg-blue-700 text-white px-5 py-2 rounded hover:bg-blue-800"
+                >
+                    Save Consultation
+                </button>
+
+            </form>
+
+        </section>
+
+        <section class="bg-white rounded-lg shadow p-6 mt-6">
+
+            <h2 class="text-xl font-bold mb-4">
+                Consultation Records
+            </h2>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+
+                    <thead>
+                        <tr class="bg-gray-200">
+                            <th class="p-3">Student Name</th>
+                            <th class="p-3">Staff Name</th>
+                            <th class="p-3">Notes</th>
+                            <th class="p-3">Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="consultationTable"></tbody>
+
+                </table>
+            </div>
+
+        </section>
+
+    </main>
+
+<script>
+// LOAD CONSULTATION RECORDS
+async function loadConsultations() {
+    try {
+        const response = await fetch('/api/consultations');
+        const data = await response.json();
+
+        if (!response.ok) {
+            alert(data.message);
+            return;
+        }
+
+        const table = document.getElementById('consultationTable');
+        table.innerHTML = '';
+
+        data.notes.forEach(note => {
+            const row = document.createElement('tr');
+            row.className = 'border-b';
+
+            const values = [
+    `${note.student_first_name} ${note.student_last_name}`,
+    `${note.staff_first_name} ${note.staff_last_name}`,
+    note.notes,
+    note.created_at
+];
+
+            values.forEach(value => {
+                const cell = document.createElement('td');
+                cell.className = 'p-3';
+                cell.textContent = value;
+                row.appendChild(cell);
+            });
+
+            table.appendChild(row);
+        });
+
+    } catch (error) {
+        alert('Unable to load consultation records.');
+    }
+}
+
+// SAVE CONSULTATION NOTES
+document.getElementById('consultationForm').addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    const student_id = document.getElementById('studentId').value;
+    const appointmentValue = document.getElementById('appointmentId').value;
+    const notes = document.getElementById('notes').value;
+
+    const appointment_id = appointmentValue
+        ? Number(appointmentValue)
+        : null;
+
+    try {
+        const response = await fetch('/api/consultations', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                student_id,
+                appointment_id,
+                notes
+            })
+        });
+
+        const data = await response.json();
+
+        alert(data.message);
+
+        if (response.ok) {
+            document.getElementById('consultationForm').reset();
+            loadConsultations();
+        }
+
+    } catch (error) {
+        alert('Unable to save consultation notes.');
+    }
+});
+
+// LOAD RECORDS WHEN PAGE OPENS
+loadConsultations();
+</script>
+
+</body>
+</html>
