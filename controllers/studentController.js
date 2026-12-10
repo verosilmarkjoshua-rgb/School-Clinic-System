@@ -22,7 +22,14 @@ exports.getAllStudents = async (req, res) => {
 // CREATE STUDENT
 exports.createStudent = async (req, res) => {
     try {
-        const { student_id, first_name, last_name, email, course, year_level } = req.body;
+        const {
+            student_id,
+            first_name,
+            last_name,
+            email,
+            course,
+            year_level
+        } = req.body;
 
         if (!student_id || !first_name || !last_name || !email) {
             return res.status(400).json({
@@ -55,7 +62,14 @@ exports.createStudent = async (req, res) => {
 exports.updateStudent = async (req, res) => {
     try {
         const { id } = req.params;
-        const { student_id, first_name, last_name, email, course, year_level } = req.body;
+        const {
+            student_id,
+            first_name,
+            last_name,
+            email,
+            course,
+            year_level
+        } = req.body;
 
         const db = await dbPromise;
 

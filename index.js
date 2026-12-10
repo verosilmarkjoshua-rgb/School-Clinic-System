@@ -2,7 +2,7 @@
 const express = require('express');
 const session = require('express-session');
 const dbPromise = require('./config/db');
-require('dotenv').config();
+require('dotenv').config({ quiet: true });
 
 // IMPORT ROUTES
 const studentRoutes = require('./routes/studentRoutes');
