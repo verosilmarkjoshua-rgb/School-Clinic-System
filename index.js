@@ -4,6 +4,8 @@ const http = require('http');
 const { Server } = require('socket.io');
 const session = require('express-session');
 const dbPromise = require('./config/db');
+const initializeDatabase = require('./database/initDatabase');
+
 require('dotenv').config({ quiet: true });
 
 // IMPORT ROUTES
@@ -122,38 +124,49 @@ app.get('/test-db', async (req, res) => {
     }
 });
 
-// START SERVER WITH SOCKET.IO
-if (require.main === module) {
-    const server = http.createServer(app);
+// START SERVER AFTER DATABASE INITIALIZATION
+async function startServer() {
+    try {
+        await initializeDatabase();
 
-    const io = new Server(server);
+        const server = http.createServer(app);
+        const io = new Server(server);
 
-    // Share the existing login session with Socket.IO
-    io.engine.use(sessionMiddleware);
+        // Share the existing login session with Socket.IO
+        io.engine.use(sessionMiddleware);
 
-    // Only logged-in clinic staff can connect
-    io.use((socket, next) => {
-        if (socket.request.session?.staff) {
-            return next();
-        }
+        // Only logged-in clinic staff can connect
+        io.use((socket, next) => {
+            if (socket.request.session?.staff) {
+                return next();
+            }
 
-        next(new Error('Unauthorized'));
-    });
-
-    // Make Socket.IO available to API controllers
-    app.set('io', io);
-
-    io.on('connection', (socket) => {
-        console.log('Clinic staff connected to live queue updates.');
-
-        socket.on('disconnect', () => {
-            console.log('Clinic staff disconnected from live queue updates.');
+            next(new Error('Unauthorized'));
         });
-    });
 
-    server.listen(PORT, () => {
-        console.log(`Server running on port ${PORT}`);
-    });
+        // Make Socket.IO available to API controllers
+        app.set('io', io);
+
+        io.on('connection', (socket) => {
+            console.log('Clinic staff connected to live queue updates.');
+
+            socket.on('disconnect', () => {
+                console.log('Clinic staff disconnected from live queue updates.');
+            });
+        });
+
+        server.listen(PORT, () => {
+            console.log(`Server running on port ${PORT}`);
+        });
+
+    } catch (error) {
+        console.error('Server startup failed:', error);
+        process.exit(1);
+    }
+}
+
+if (require.main === module) {
+    startServer();
 }
 
 module.exports = app;
