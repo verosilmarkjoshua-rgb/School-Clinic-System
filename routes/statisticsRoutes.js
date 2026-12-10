@@ -3,12 +3,12 @@ const express = require('express');
 const router = express.Router();
 
 const statisticsController = require('../controllers/statisticsController');
-const { requireClinicStaff } = require('../middleware/authMiddleware');
+const { requireRole } = require('../middleware/authMiddleware');
 
-// GET MONTHLY CLINIC VISIT STATISTICS
+// VIEW MONTHLY STATISTICS - NURSE AND PHYSICIAN
 router.get(
     '/monthly',
-    requireClinicStaff,
+    requireRole('nurse', 'physician'),
     statisticsController.getMonthlyStatistics
 );
 

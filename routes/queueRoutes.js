@@ -3,33 +3,33 @@ const express = require('express');
 const router = express.Router();
 
 const queueController = require('../controllers/queueController');
-const { requireClinicStaff } = require('../middleware/authMiddleware');
+const { requireClinicStaff, requireRole } = require('../middleware/authMiddleware');
 
-// GET ALL PATIENTS
+// GET ALL PATIENTS - NURSE AND PHYSICIAN
 router.get(
     '/',
     requireClinicStaff,
     queueController.getAllQueue
 );
 
-// GET CURRENT QUEUE STATUS
+// GET CURRENT QUEUE STATUS - NURSE AND PHYSICIAN
 router.get(
     '/current',
     requireClinicStaff,
     queueController.getCurrentStatus
 );
 
-// ADD WALK-IN PATIENT
+// ADD WALK-IN PATIENT - NURSE ONLY
 router.post(
     '/walk-in',
-    requireClinicStaff,
+    requireRole('nurse'),
     queueController.addWalkIn
 );
 
-// UPDATE PATIENT QUEUE STATUS
+// UPDATE QUEUE STATUS - NURSE AND PHYSICIAN
 router.put(
     '/:id/status',
-    requireClinicStaff,
+    requireRole('nurse', 'physician'),
     queueController.updateQueueStatus
 );
 

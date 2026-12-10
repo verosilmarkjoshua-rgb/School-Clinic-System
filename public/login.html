@@ -12,7 +12,6 @@
 
     <div class="bg-white w-full max-w-md p-8 rounded-2xl shadow-lg">
 
-        <!-- HEADER -->
         <div class="text-center mb-8">
             <div class="text-5xl mb-3">🏥</div>
 
@@ -25,7 +24,6 @@
             </p>
         </div>
 
-        <!-- LOGIN FORM -->
         <form id="loginForm" class="space-y-5">
 
             <div>
@@ -65,7 +63,6 @@
 
         </form>
 
-        <!-- STUDENT LINKS -->
         <div class="text-center mt-6 border-t pt-5">
 
             <p class="text-gray-600 mb-2">
@@ -94,7 +91,6 @@
 
         <p id="message" class="text-center mt-4 text-sm"></p>
 
-        <!-- BACK TO DASHBOARD -->
         <div class="text-center mt-6">
             <a href="/" class="text-blue-700 hover:underline">
                 Back to Dashboard
@@ -110,7 +106,7 @@
         loginForm.addEventListener('submit', async (event) => {
             event.preventDefault();
 
-            const email = document.getElementById('email').value;
+            const email = document.getElementById('email').value.trim();
             const password = document.getElementById('password').value;
 
             try {
@@ -125,12 +121,29 @@
                 const data = await response.json();
 
                 if (response.ok) {
+                    const role = String(data.staff?.role || '')
+                        .toLowerCase();
+
+                    let dashboard;
+
+                    if (role === 'nurse') {
+                        dashboard = '/index.html';
+                    } else if (role === 'physician') {
+                        dashboard = '/physician.html';
+                    } else {
+                        message.textContent =
+                            'Your staff account has an unrecognized role. Please contact the system administrator.';
+                        message.className =
+                            'text-center mt-4 text-sm text-red-600';
+                        return;
+                    }
+
                     message.textContent = data.message;
                     message.className =
                         'text-center mt-4 text-sm text-green-600';
 
                     setTimeout(() => {
-                        window.location.href = '/';
+                        window.location.href = dashboard;
                     }, 1000);
 
                 } else {

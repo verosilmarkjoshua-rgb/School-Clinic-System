@@ -105,6 +105,7 @@
 
             <button
                 type="submit"
+                id="bookingButton"
                 class="w-full bg-blue-700 text-white font-semibold p-3 rounded-lg hover:bg-blue-800 transition"
             >
                 Book Appointment
@@ -114,6 +115,38 @@
 
         <!-- RESPONSE MESSAGE -->
         <p id="message" class="text-center mt-5 text-sm"></p>
+
+        <!-- APPOINTMENT REFERENCE -->
+        <div
+            id="referenceBox"
+            class="hidden mt-5 bg-green-50 border border-green-300 rounded-xl p-5 text-center"
+        >
+            <h2 class="text-lg font-bold text-green-800">
+                Appointment Booked Successfully!
+            </h2>
+
+            <p class="text-sm text-gray-600 mt-2">
+                Your appointment reference is:
+            </p>
+
+            <p
+                id="appointmentReference"
+                class="text-xl font-bold text-blue-800 mt-3 break-all"
+            ></p>
+
+            <button
+                type="button"
+                id="copyReferenceButton"
+                class="mt-4 bg-blue-700 text-white px-5 py-2 rounded-lg hover:bg-blue-800 transition"
+            >
+                Copy Reference
+            </button>
+
+            <p class="text-sm text-green-800 mt-4">
+                Please save this reference. You will need it to check your
+                appointment status.
+            </p>
+        </div>
 
         <!-- BACK TO LOGIN -->
         <div class="text-center mt-6">
@@ -127,9 +160,18 @@
     <script>
         const bookingForm = document.getElementById('bookingForm');
         const message = document.getElementById('message');
+        const referenceBox = document.getElementById('referenceBox');
+        const appointmentReference =
+            document.getElementById('appointmentReference');
+        const bookingButton = document.getElementById('bookingButton');
+        const copyReferenceButton =
+            document.getElementById('copyReferenceButton');
 
         bookingForm.addEventListener('submit', async (event) => {
             event.preventDefault();
+
+            referenceBox.classList.add('hidden');
+            message.textContent = '';
 
             const appointmentData = {
                 student_id: document.getElementById('student_id').value.trim(),
@@ -138,6 +180,9 @@
                 appointment_time: document.getElementById('appointment_time').value,
                 reason: document.getElementById('reason').value.trim()
             };
+
+            bookingButton.disabled = true;
+            bookingButton.textContent = 'Booking...';
 
             try {
                 const response = await fetch('/api/appointments/student-booking', {
@@ -157,10 +202,21 @@
                     message.className =
                         'text-center mt-5 text-sm font-medium text-green-600';
 
+                    if (result.appointment_reference) {
+                        appointmentReference.textContent =
+                            result.appointment_reference;
+
+                        referenceBox.classList.remove('hidden');
+                    } else {
+                        message.textContent =
+                            'Booking succeeded, but no appointment reference was returned. Please contact the clinic.';
+                    }
+
                     bookingForm.reset();
 
                 } else {
-                    message.textContent = result.message;
+                    message.textContent = result.message ||
+                        'Unable to book appointment.';
 
                     message.className =
                         'text-center mt-5 text-sm font-medium text-red-600';
@@ -172,6 +228,24 @@
 
                 message.className =
                     'text-center mt-5 text-sm font-medium text-red-600';
+            } finally {
+                bookingButton.disabled = false;
+                bookingButton.textContent = 'Book Appointment';
+            }
+        });
+
+        // COPY APPOINTMENT REFERENCE
+        copyReferenceButton.addEventListener('click', async () => {
+            const reference = appointmentReference.textContent;
+
+            try {
+                await navigator.clipboard.writeText(reference);
+
+                copyReferenceButton.textContent = 'Copied!';
+
+            } catch (error) {
+                copyReferenceButton.textContent =
+                    'Copy unavailable - please copy manually';
             }
         });
     </script>

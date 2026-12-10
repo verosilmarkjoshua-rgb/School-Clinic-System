@@ -1,0 +1,130 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Physician Dashboard - School Clinic System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100">
+
+    <header class="bg-blue-800 text-white p-5 shadow flex justify-between items-center">
+        <div>
+            <h1 class="text-2xl font-bold">School Clinic System</h1>
+            <p class="text-sm text-blue-100">School Physician Dashboard</p>
+        </div>
+
+        <button id="logoutButton"
+            class="bg-white text-blue-800 px-5 py-2 rounded-lg font-semibold hover:bg-blue-100">
+            Logout
+        </button>
+    </header>
+
+    <main class="max-w-6xl mx-auto p-8">
+
+        <section class="mb-8">
+            <h2 class="text-3xl font-bold text-gray-800">
+                Physician Dashboard
+            </h2>
+
+            <p class="text-gray-500 mt-2">
+                Welcome to the School Clinic Medical Management Portal.
+            </p>
+
+            <p id="staffName" class="text-blue-800 font-semibold mt-3"></p>
+        </section>
+
+        <section>
+            <h3 class="text-xl font-bold text-gray-800 mb-5">
+                Clinical Management
+            </h3>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                <a href="/appointments.html"
+                    class="bg-white p-6 rounded-xl shadow hover:shadow-lg hover:bg-blue-50">
+                    <h4 class="text-lg font-bold text-blue-800">
+                        Appointments
+                    </h4>
+                    <p class="text-gray-500 mt-2">
+                        Review scheduled student appointments.
+                    </p>
+                </a>
+
+                <a href="/queue.html"
+                    class="bg-white p-6 rounded-xl shadow hover:shadow-lg hover:bg-blue-50">
+                    <h4 class="text-lg font-bold text-blue-800">
+                        Patient Queue
+                    </h4>
+                    <p class="text-gray-500 mt-2">
+                        Monitor waiting patients and update queue status.
+                    </p>
+                </a>
+
+                <a href="/consultations.html"
+                    class="bg-white p-6 rounded-xl shadow hover:shadow-lg hover:bg-blue-50">
+                    <h4 class="text-lg font-bold text-blue-800">
+                        Medical Consultations
+                    </h4>
+                    <p class="text-gray-500 mt-2">
+                        Review and record student consultation notes.
+                    </p>
+                </a>
+
+                <a href="/statistics.html"
+                    class="bg-white p-6 rounded-xl shadow hover:shadow-lg hover:bg-blue-50">
+                    <h4 class="text-lg font-bold text-blue-800">
+                        Clinic Statistics
+                    </h4>
+                    <p class="text-gray-500 mt-2">
+                        Review monthly clinic visit statistics.
+                    </p>
+                </a>
+
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        async function loadStaffInformation() {
+            try {
+                const response = await fetch('/api/staff/session');
+                const data = await response.json();
+
+                if (response.ok && data.staff) {
+                    document.getElementById('staffName').textContent =
+                        'Logged in as: Dr. ' +
+                        data.staff.first_name + ' ' +
+                        data.staff.last_name;
+                }
+            } catch (error) {
+                console.error('Unable to load staff information:', error);
+            }
+        }
+
+        loadStaffInformation();
+
+        document.getElementById('logoutButton').addEventListener('click', async () => {
+            try {
+                const response = await fetch('/api/staff/logout', {
+                    method: 'POST'
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    window.location.href = '/login.html';
+                } else {
+                    alert(data.message);
+                }
+            } catch (error) {
+                alert('Unable to log out. Please try again.');
+            }
+        });
+    </script>
+
+</body>
+</html>

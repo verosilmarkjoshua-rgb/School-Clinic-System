@@ -41,6 +41,7 @@ app.use(sessionMiddleware);
 const protectedPages = [
     '/',
     '/index.html',
+    '/physician.html',
     '/appointments.html',
     '/queue.html',
     '/consultations.html',
@@ -49,10 +50,31 @@ const protectedPages = [
 ];
 
 app.use((req, res, next) => {
-    if (protectedPages.includes(req.path)) {
-        if (!req.session || !req.session.staff) {
-            return res.redirect('/login.html');
-        }
+    if (!protectedPages.includes(req.path)) {
+        return next();
+    }
+
+    if (!req.session || !req.session.staff) {
+        return res.redirect('/login.html');
+    }
+
+    const role = String(req.session.staff.role || '').toLowerCase();
+
+    if (role !== 'nurse' && role !== 'physician') {
+        return res.status(403).send('Access denied. Invalid staff role.');
+    }
+
+    // PHYSICIAN CANNOT ACCESS NURSE DASHBOARD
+    if (
+        (req.path === '/' || req.path === '/index.html') &&
+        role === 'physician'
+    ) {
+        return res.redirect('/physician.html');
+    }
+
+    // NURSE CANNOT ACCESS PHYSICIAN DASHBOARD
+    if (req.path === '/physician.html' && role === 'nurse') {
+        return res.redirect('/index.html');
     }
 
     next();

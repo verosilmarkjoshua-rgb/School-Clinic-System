@@ -1,3 +1,4 @@
+
 const dbPromise = require('../config/db');
 const bcrypt = require('bcrypt');
 
@@ -72,5 +73,18 @@ exports.logoutStaff = (req, res) => {
         res.status(200).json({
             message: 'Staff logout successful!'
         });
+    });
+};
+
+// GET LOGGED-IN STAFF INFORMATION
+exports.getStaffSession = (req, res) => {
+    if (!req.session || !req.session.staff) {
+        return res.status(401).json({
+            message: 'Please log in as clinic staff first.'
+        });
+    }
+
+    res.status(200).json({
+        staff: req.session.staff
     });
 };

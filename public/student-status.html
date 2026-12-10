@@ -1,0 +1,265 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Check Appointment Status</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-blue-50 min-h-screen flex items-center justify-center p-4">
+
+    <div class="bg-white w-full max-w-lg p-8 rounded-2xl shadow-lg">
+
+        <!-- HEADER -->
+        <div class="text-center mb-8">
+            <div class="text-5xl mb-3">🏥</div>
+
+            <h1 class="text-2xl font-bold text-blue-800">
+                School Clinic System
+            </h1>
+
+            <p class="text-gray-500 mt-2">
+                Student Appointment Status Checker
+            </p>
+        </div>
+
+        <!-- STATUS CHECK FORM -->
+        <form id="statusForm" class="space-y-5">
+
+            <div>
+                <label class="block text-gray-700 font-semibold mb-2">
+                    Student ID
+                </label>
+
+                <input
+                    type="text"
+                    id="student_id"
+                    placeholder="Enter your Student ID"
+                    required
+                    class="w-full border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+            </div>
+
+            <div>
+                <label class="block text-gray-700 font-semibold mb-2">
+                    Registered Email Address
+                </label>
+
+                <input
+                    type="email"
+                    id="email"
+                    placeholder="Enter your registered email"
+                    required
+                    class="w-full border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+            </div>
+
+            <div>
+                <label class="block text-gray-700 font-semibold mb-2">
+                    Appointment Reference
+                </label>
+
+                <input
+                    type="text"
+                    id="appointment_reference"
+                    placeholder="Example: APT-2026-A7K92F"
+                    required
+                    class="w-full border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+            </div>
+
+            <button
+                type="submit"
+                id="checkButton"
+                class="w-full bg-blue-700 text-white font-semibold p-3 rounded-lg hover:bg-blue-800 transition"
+            >
+                Check Appointment Status
+            </button>
+
+        </form>
+
+        <!-- RESPONSE MESSAGE -->
+        <p id="message" class="text-center mt-5 text-sm"></p>
+
+        <!-- APPOINTMENT DETAILS -->
+        <div
+            id="resultBox"
+            class="hidden mt-6 border border-blue-200 rounded-xl p-5 bg-blue-50"
+        >
+            <h2 class="text-lg font-bold text-blue-800 text-center mb-4">
+                Appointment Details
+            </h2>
+
+            <div class="space-y-3 text-sm">
+
+                <div>
+                    <span class="font-semibold text-gray-600">
+                        Appointment Reference:
+                    </span>
+                    <p id="resultReference" class="font-bold text-blue-800 break-all"></p>
+                </div>
+
+                <div>
+                    <span class="font-semibold text-gray-600">
+                        Student Name:
+                    </span>
+                    <p id="resultName" class="text-gray-800"></p>
+                </div>
+
+                <div>
+                    <span class="font-semibold text-gray-600">
+                        Appointment Date:
+                    </span>
+                    <p id="resultDate" class="text-gray-800"></p>
+                </div>
+
+                <div>
+                    <span class="font-semibold text-gray-600">
+                        Appointment Time:
+                    </span>
+                    <p id="resultTime" class="text-gray-800"></p>
+                </div>
+
+                <div>
+                    <span class="font-semibold text-gray-600">
+                        Reason for Visit:
+                    </span>
+                    <p id="resultReason" class="text-gray-800"></p>
+                </div>
+
+                <div class="border-t border-blue-200 pt-3">
+                    <span class="font-semibold text-gray-600">
+                        Appointment Status:
+                    </span>
+
+                    <p
+                        id="resultStatus"
+                        class="font-bold text-lg mt-1"
+                    ></p>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- BOOK ANOTHER APPOINTMENT -->
+        <div class="text-center mt-6">
+            <a
+                href="/student-booking.html"
+                class="text-blue-700 hover:underline"
+            >
+                Book Another Appointment
+            </a>
+        </div>
+
+        <!-- BACK TO LOGIN -->
+        <div class="text-center mt-3">
+            <a href="/login.html" class="text-gray-500 hover:underline text-sm">
+                Back to Staff Login
+            </a>
+        </div>
+
+    </div>
+
+    <script>
+        const statusForm = document.getElementById('statusForm');
+        const message = document.getElementById('message');
+        const resultBox = document.getElementById('resultBox');
+        const checkButton = document.getElementById('checkButton');
+
+        statusForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+
+            resultBox.classList.add('hidden');
+            message.textContent = '';
+
+            const studentData = {
+                student_id: document.getElementById('student_id').value.trim(),
+                email: document.getElementById('email').value.trim(),
+                appointment_reference:
+                    document.getElementById('appointment_reference').value.trim()
+            };
+
+            checkButton.disabled = true;
+            checkButton.textContent = 'Checking...';
+
+            try {
+                const response = await fetch(
+                    '/api/appointments/student-status',
+                    {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(studentData)
+                    }
+                );
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    const appointment = result.appointment;
+
+                    document.getElementById('resultReference').textContent =
+                        appointment.appointment_reference;
+
+                    document.getElementById('resultName').textContent =
+                        appointment.student_name;
+
+                    document.getElementById('resultDate').textContent =
+                        appointment.appointment_date;
+
+                    document.getElementById('resultTime').textContent =
+                        appointment.appointment_time;
+
+                    document.getElementById('resultReason').textContent =
+                        appointment.reason;
+
+                    const statusElement =
+                        document.getElementById('resultStatus');
+
+                    statusElement.textContent =
+                        appointment.status.toUpperCase();
+
+                    const status = appointment.status.toLowerCase();
+
+                    statusElement.className = 'font-bold text-lg mt-1 ' +
+                        (
+                            status === 'approved'
+                                ? 'text-green-600'
+                                : status === 'rejected'
+                                    ? 'text-red-600'
+                                    : 'text-yellow-600'
+                        );
+
+                    message.textContent = result.message;
+                    message.className =
+                        'text-center mt-5 text-sm font-medium text-green-600';
+
+                    resultBox.classList.remove('hidden');
+
+                } else {
+                    message.textContent = result.message ||
+                        'Unable to find appointment.';
+
+                    message.className =
+                        'text-center mt-5 text-sm font-medium text-red-600';
+                }
+
+            } catch (error) {
+                message.textContent =
+                    'Unable to connect to the server.';
+
+                message.className =
+                    'text-center mt-5 text-sm font-medium text-red-600';
+
+            } finally {
+                checkButton.disabled = false;
+                checkButton.textContent = 'Check Appointment Status';
+            }
+        });
+    </script>
+
+</body>
+</html>

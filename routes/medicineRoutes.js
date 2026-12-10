@@ -1,20 +1,21 @@
+
 const express = require('express');
 const router = express.Router();
 
 const medicineController = require('../controllers/medicineController');
-const { requireClinicStaff } = require('../middleware/authMiddleware');
+const { requireRole } = require('../middleware/authMiddleware');
 
-// RECORD DISPENSED MEDICINE
+// RECORD DISPENSED MEDICINE - NURSE ONLY
 router.post(
     '/',
-    requireClinicStaff,
+    requireRole('nurse'),
     medicineController.dispenseMedicine
 );
 
-// GET ALL DISPENSING RECORDS
+// VIEW ALL DISPENSING RECORDS - NURSE AND PHYSICIAN
 router.get(
     '/',
-    requireClinicStaff,
+    requireRole('nurse', 'physician'),
     medicineController.getAllDispensing
 );
 

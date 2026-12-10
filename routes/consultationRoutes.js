@@ -1,20 +1,21 @@
+
 const express = require('express');
 const router = express.Router();
 
 const consultationController = require('../controllers/consultationController');
-const { requireClinicStaff } = require('../middleware/authMiddleware');
+const { requireRole } = require('../middleware/authMiddleware');
 
-// CREATE CONSULTATION NOTE
+// CREATE CONSULTATION NOTE - NURSE AND PHYSICIAN
 router.post(
     '/',
-    requireClinicStaff,
+    requireRole('nurse', 'physician'),
     consultationController.createNote
 );
 
-// GET ALL CONSULTATION NOTES
+// VIEW ALL CONSULTATION NOTES - NURSE AND PHYSICIAN
 router.get(
     '/',
-    requireClinicStaff,
+    requireRole('nurse', 'physician'),
     consultationController.getAllNotes
 );
 

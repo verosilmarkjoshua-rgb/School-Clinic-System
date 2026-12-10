@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -28,18 +29,29 @@
             <form id="medicineForm" class="space-y-4">
 
                 <div>
-                    <label class="block font-semibold mb-2">Student ID</label>
+                    <label class="block font-semibold mb-2">
+                        Student School ID
+                    </label>
+
                     <input
-                        type="number"
+                        type="text"
                         id="studentId"
                         class="w-full border rounded p-2"
-                        placeholder="Enter Student ID"
+                        placeholder="Example: 23-LN-5177"
+                        autocomplete="off"
                         required
                     >
+
+                    <p class="text-sm text-gray-500 mt-1">
+                        Enter the student's actual school ID.
+                    </p>
                 </div>
 
                 <div>
-                    <label class="block font-semibold mb-2">Medicine Name</label>
+                    <label class="block font-semibold mb-2">
+                        Medicine Name
+                    </label>
+
                     <input
                         type="text"
                         id="medicineName"
@@ -50,7 +62,10 @@
                 </div>
 
                 <div>
-                    <label class="block font-semibold mb-2">Quantity</label>
+                    <label class="block font-semibold mb-2">
+                        Quantity
+                    </label>
+
                     <input
                         type="number"
                         id="quantity"
@@ -62,7 +77,10 @@
                 </div>
 
                 <div>
-                    <label class="block font-semibold mb-2">Dosage</label>
+                    <label class="block font-semibold mb-2">
+                        Dosage
+                    </label>
+
                     <input
                         type="text"
                         id="dosage"
@@ -72,7 +90,10 @@
                 </div>
 
                 <div>
-                    <label class="block font-semibold mb-2">Instructions</label>
+                    <label class="block font-semibold mb-2">
+                        Instructions
+                    </label>
+
                     <textarea
                         id="instructions"
                         rows="3"
@@ -112,7 +133,13 @@
                         </tr>
                     </thead>
 
-                    <tbody id="medicineTable"></tbody>
+                    <tbody id="medicineTable">
+                        <tr>
+                            <td colspan="6" class="p-4 text-center">
+                                Loading medicine records...
+                            </td>
+                        </tr>
+                    </tbody>
 
                 </table>
             </div>
@@ -120,7 +147,9 @@
         </section>
 
     </main>
+
 <script>
+
 // LOAD MEDICINE DISPENSING HISTORY
 async function loadMedicines() {
     try {
@@ -135,23 +164,34 @@ async function loadMedicines() {
         const table = document.getElementById('medicineTable');
         table.innerHTML = '';
 
+        if (!data.records || data.records.length === 0) {
+            table.innerHTML = `
+                <tr>
+                    <td colspan="6" class="p-4 text-center text-gray-500">
+                        No medicine dispensing records found.
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
         data.records.forEach(record => {
             const row = document.createElement('tr');
             row.className = 'border-b';
 
             const values = [
-    `${record.student_first_name} ${record.student_last_name}`,
-    record.medicine_name,
-    record.quantity,
-    record.dosage || '-',
-    record.instructions || '-',
-    record.dispensed_at
-];
+                `${record.student_first_name} ${record.student_last_name}`,
+                record.medicine_name,
+                record.quantity,
+                record.dosage || '-',
+                record.instructions || '-',
+                record.dispensed_at
+            ];
 
             values.forEach(value => {
                 const cell = document.createElement('td');
                 cell.className = 'p-3';
-                cell.textContent = value;
+                cell.textContent = value ?? '';
                 row.appendChild(cell);
             });
 
@@ -159,19 +199,21 @@ async function loadMedicines() {
         });
 
     } catch (error) {
+        console.error('Error loading medicine records:', error);
         alert('Unable to load medicine records.');
     }
 }
+
 
 // SAVE MEDICINE DISPENSING RECORD
 document.getElementById('medicineForm').addEventListener('submit', async (event) => {
     event.preventDefault();
 
-    const student_id = document.getElementById('studentId').value;
-    const medicine_name = document.getElementById('medicineName').value;
+    const student_id = document.getElementById('studentId').value.trim();
+    const medicine_name = document.getElementById('medicineName').value.trim();
     const quantity = document.getElementById('quantity').value;
-    const dosage = document.getElementById('dosage').value;
-    const instructions = document.getElementById('instructions').value;
+    const dosage = document.getElementById('dosage').value.trim();
+    const instructions = document.getElementById('instructions').value.trim();
 
     try {
         const response = await fetch('/api/medicines', {
@@ -198,12 +240,15 @@ document.getElementById('medicineForm').addEventListener('submit', async (event)
         }
 
     } catch (error) {
+        console.error('Error saving medicine record:', error);
         alert('Unable to save medicine dispensing record.');
     }
 });
 
+
 // LOAD RECORDS WHEN PAGE OPENS
 loadMedicines();
+
 </script>
 
 </body>

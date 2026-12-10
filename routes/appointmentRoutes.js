@@ -3,7 +3,7 @@ const express = require('express');
 const router = express.Router();
 
 const appointmentController = require('../controllers/appointmentController');
-const { requireClinicStaff } = require('../middleware/authMiddleware');
+const { requireClinicStaff, requireRole } = require('../middleware/authMiddleware');
 
 // PUBLIC STUDENT APPOINTMENT BOOKING
 router.post(
@@ -11,31 +11,37 @@ router.post(
     appointmentController.bookStudentAppointment
 );
 
-// GET ALL APPOINTMENTS
+// PUBLIC STUDENT APPOINTMENT STATUS CHECKER
+router.post(
+    '/student-status',
+    appointmentController.checkStudentAppointmentStatus
+);
+
+// VIEW ALL APPOINTMENTS - NURSE AND PHYSICIAN
 router.get(
     '/',
     requireClinicStaff,
     appointmentController.getAllAppointments
 );
 
-// CREATE A NEW APPOINTMENT
+// CREATE APPOINTMENT - NURSE ONLY
 router.post(
     '/',
-    requireClinicStaff,
+    requireRole('nurse'),
     appointmentController.createAppointment
 );
 
-// UPDATE AN APPOINTMENT
+// UPDATE APPOINTMENT - NURSE ONLY
 router.put(
     '/:id',
-    requireClinicStaff,
+    requireRole('nurse'),
     appointmentController.updateAppointment
 );
 
-// DELETE AN APPOINTMENT
+// DELETE APPOINTMENT - NURSE ONLY
 router.delete(
     '/:id',
-    requireClinicStaff,
+    requireRole('nurse'),
     appointmentController.deleteAppointment
 );
 

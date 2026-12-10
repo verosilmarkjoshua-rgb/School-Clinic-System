@@ -1,5 +1,16 @@
 
+const crypto = require('crypto');
 const dbPromise = require('../config/db');
+
+// GENERATE A UNIQUE APPOINTMENT REFERENCE
+function generateAppointmentReference() {
+    const randomPart = crypto.randomBytes(4)
+        .toString('hex')
+        .toUpperCase();
+
+    return `APT-${new Date().getFullYear()}-${randomPart}`;
+}
+
 
 // GET ALL APPOINTMENTS
 exports.getAllAppointments = async (req, res) => {
@@ -101,7 +112,6 @@ exports.checkInAppointment = async (req, res) => {
             ]
         );
 
-        // NOTIFY CONNECTED STAFF THAT THE QUEUE HAS CHANGED
         const io = req.app.get('io');
 
         if (io) {
@@ -203,14 +213,12 @@ exports.updateAppointment = async (req, res) => {
             });
         }
 
-        // CHECK WHETHER THIS APPOINTMENT IS ALREADY CHECKED IN
         const queueEntry = await db.get(
             `SELECT id FROM patient_queue
              WHERE appointment_id = ?`,
             [id]
         );
 
-        // PREVENT STATUS CHANGES AFTER CHECK-IN
         if (
             queueEntry &&
             status !== undefined &&
@@ -300,9 +308,9 @@ exports.bookStudentAppointment = async (req, res) => {
             !appointment_date ||
             !appointment_time ||
             !reason ||
-            !student_id.trim() ||
-            !email.trim() ||
-            !reason.trim()
+            !String(student_id).trim() ||
+            !String(email).trim() ||
+            !String(reason).trim()
         ) {
             return res.status(400).json({
                 message: 'All appointment fields are required.'
@@ -314,7 +322,10 @@ exports.bookStudentAppointment = async (req, res) => {
         const student = await db.get(
             `SELECT id FROM students
              WHERE student_id = ? AND email = ?`,
-            [student_id.trim(), email.trim()]
+            [
+                String(student_id).trim(),
+                String(email).trim()
+            ]
         );
 
         if (!student) {
@@ -323,28 +334,147 @@ exports.bookStudentAppointment = async (req, res) => {
             });
         }
 
-        const result = await db.run(
-            `INSERT INTO appointments
-             (student_id, appointment_date, appointment_time, reason)
-             VALUES (?, ?, ?, ?)`,
-            [
-                student.id,
-                appointment_date,
-                appointment_time,
-                reason.trim()
-            ]
-        );
+        let result;
+        let appointmentReference;
 
-        res.status(201).json({
+        // RETRY IF A REFERENCE COLLISION OCCURS
+        for (let attempt = 0; attempt < 5; attempt++) {
+            appointmentReference = generateAppointmentReference();
+
+            try {
+                result = await db.run(
+                    `INSERT INTO appointments
+                    (
+                        student_id,
+                        appointment_date,
+                        appointment_time,
+                        reason,
+                        appointment_reference
+                    )
+                    VALUES (?, ?, ?, ?, ?)`,
+                    [
+                        student.id,
+                        appointment_date,
+                        appointment_time,
+                        String(reason).trim(),
+                        appointmentReference
+                    ]
+                );
+
+                break;
+
+            } catch (error) {
+                const isReferenceCollision =
+                    error.code === 'SQLITE_CONSTRAINT' &&
+                    error.message.includes('appointment_reference');
+
+                if (isReferenceCollision && attempt < 4) {
+                    continue;
+                }
+
+                throw error;
+            }
+        }
+
+        if (!result) {
+            throw new Error(
+                'Could not generate a unique appointment reference.'
+            );
+        }
+
+        return res.status(201).json({
             message: 'Appointment booked successfully!',
-            appointment_id: result.lastID
+            appointment_id: result.lastID,
+            appointment_reference: appointmentReference
         });
 
     } catch (error) {
-        console.error(error.message);
+        console.error(
+            'Student appointment booking error:',
+            error.message
+        );
 
-        res.status(500).json({
+        return res.status(500).json({
             message: 'Failed to book appointment.'
+        });
+    }
+};
+
+
+// PUBLIC STUDENT APPOINTMENT STATUS CHECKER
+exports.checkStudentAppointmentStatus = async (req, res) => {
+    try {
+        const {
+            student_id,
+            email,
+            appointment_reference
+        } = req.body;
+
+        if (
+            !student_id ||
+            !email ||
+            !appointment_reference ||
+            !String(student_id).trim() ||
+            !String(email).trim() ||
+            !String(appointment_reference).trim()
+        ) {
+            return res.status(400).json({
+                message: 'Student ID, email, and appointment reference are required.'
+            });
+        }
+
+        const db = await dbPromise;
+
+        const appointment = await db.get(`
+            SELECT
+                appointments.appointment_reference,
+                appointments.appointment_date,
+                appointments.appointment_time,
+                appointments.reason,
+                appointments.status,
+                students.student_id AS school_student_id,
+                students.first_name,
+                students.last_name
+            FROM appointments
+            JOIN students
+                ON appointments.student_id = students.id
+            WHERE students.student_id = ?
+              AND students.email = ?
+              AND appointments.appointment_reference = ?
+        `, [
+            String(student_id).trim(),
+            String(email).trim(),
+            String(appointment_reference).trim().toUpperCase()
+        ]);
+
+        if (!appointment) {
+            return res.status(404).json({
+                message: 'No appointment found. Please check your details and reference number.'
+            });
+        }
+
+        return res.status(200).json({
+            message: 'Appointment found successfully!',
+            appointment: {
+                appointment_reference: appointment.appointment_reference,
+                student_id: appointment.school_student_id,
+                student_name:
+                    `${appointment.first_name} ${appointment.last_name}`,
+                appointment_date: appointment.appointment_date,
+                appointment_time: appointment.appointment_time,
+                reason: appointment.reason,
+                status: appointment.status
+            }
+        });
+
+    } catch (error) {
+        console.error(
+            'Student appointment status error:',
+            error.message
+        );
+
+        return res.status(500).json({
+            message: 'Failed to check appointment status.'
         });
     }
 };

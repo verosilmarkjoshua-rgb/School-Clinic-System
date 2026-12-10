@@ -1,3 +1,4 @@
+
 const dbPromise = require('../config/db');
 
 // RECORD DISPENSED MEDICINE
@@ -13,7 +14,13 @@ exports.dispenseMedicine = async (req, res) => {
 
         const staff_id = req.session.staff.id;
 
-        if (!student_id || !medicine_name || !quantity) {
+        if (
+            !student_id ||
+            !String(student_id).trim() ||
+            !medicine_name ||
+            !medicine_name.trim() ||
+            !quantity
+        ) {
             return res.status(400).json({
                 message: 'Student ID, medicine name, and quantity are required.'
             });
@@ -27,28 +34,32 @@ exports.dispenseMedicine = async (req, res) => {
 
         const db = await dbPromise;
 
+        // Find student using the actual school ID
         const student = await db.get(
-            'SELECT id FROM students WHERE id = ?',
-            [student_id]
+            'SELECT id FROM students WHERE student_id = ?',
+            [String(student_id).trim()]
         );
 
         if (!student) {
             return res.status(404).json({
-                message: 'Student not found.'
+                message: 'Student not found. Please check the school Student ID.'
             });
         }
+
+        // Use internal database ID for the database relationship
+        const internalStudentId = student.id;
 
         const result = await db.run(`
             INSERT INTO medicine_dispensing
             (student_id, staff_id, medicine_name, quantity, dosage, instructions)
             VALUES (?, ?, ?, ?, ?, ?)
         `, [
-            student_id,
+            internalStudentId,
             staff_id,
-            medicine_name,
+            medicine_name.trim(),
             Number(quantity),
-            dosage || null,
-            instructions || null
+            dosage ? dosage.trim() : null,
+            instructions ? instructions.trim() : null
         ]);
 
         res.status(201).json({
@@ -64,6 +75,7 @@ exports.dispenseMedicine = async (req, res) => {
         });
     }
 };
+
 
 // GET ALL DISPENSING RECORDS
 exports.getAllDispensing = async (req, res) => {
