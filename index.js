@@ -16,6 +16,8 @@ const medicineRoutes = require('./routes/medicineRoutes');
 const statisticsRoutes = require('./routes/statisticsRoutes');
 
 const app = express();
+app.set('trust proxy', 1);
+
 const PORT = process.env.PORT || 3000;
 
 // MIDDLEWARE
@@ -150,7 +152,7 @@ if (require.main === module) {
     });
 
     server.listen(PORT, () => {
-        console.log(`Server running at http://localhost:${PORT}`);
+        console.log(`Server running on port ${PORT}`);
     });
 }
 
