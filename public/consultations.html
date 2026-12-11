@@ -19,23 +19,31 @@
                 <p class="text-sm text-blue-100">Appointment and Patient Queue Management</p>
             </div>
         </div>
+
         <div class="flex items-center gap-4">
             <div class="flex items-center gap-2 text-blue-50">
-                <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.8"
+                    stroke-linecap="round" stroke-linejoin="round"
+                    aria-hidden="true">
                     <path d="M20 21a8 8 0 0 0-16 0"></path>
                     <circle cx="12" cy="8" r="4"></circle>
                 </svg>
                 <span id="staffAccountName" class="font-semibold">Loading account...</span>
             </div>
-            <button id="logoutButton" class="bg-slate-100 text-blue-900 px-5 py-2 rounded-lg font-semibold hover:bg-slate-200">
+
+            <button id="logoutButton"
+                class="bg-slate-100 text-blue-900 px-5 py-2 rounded-lg font-semibold hover:bg-slate-200">
                 Logout
             </button>
         </div>
     </header>
 
     <div class="flex min-h-screen">
+
         <aside class="bg-blue-900 w-64 p-5 border-r border-blue-800 shadow-sm">
             <h2 class="text-xl font-bold text-blue-50 mb-5">Navigation</h2>
+
             <nav class="space-y-3">
                 <a href="/" data-nav-link class="block text-gray-600 p-3 hover:bg-gray-100 rounded-lg">Dashboard</a>
                 <a href="/appointments.html" data-nav-link class="block text-gray-600 p-3 hover:bg-gray-100 rounded-lg">Appointments</a>
@@ -46,109 +54,141 @@
             </nav>
         </aside>
 
-    <main class="flex-1 p-8">
-        <h2 class="text-3xl font-bold text-gray-800 mb-6">Consultation Notes Management</h2>
-        <section class="bg-blue-50 rounded-lg shadow p-6 mt-5">
+        <main class="flex-1 p-8">
 
-            <h2 class="text-2xl font-bold mb-4">
-                Record Consultation Notes
+            <h2 class="text-3xl font-bold text-gray-800 mb-6">
+                Consultation Notes Management
             </h2>
 
-            <form id="consultationForm" class="space-y-4">
+            <!-- PHYSICIAN-ONLY CONSULTATION FORM -->
+            <section id="consultationFormSection"
+                class="hidden bg-blue-50 rounded-lg shadow p-6 mt-5">
 
-                <div>
-                    <label class="block font-semibold mb-2">
-                        Student School ID
-                    </label>
+                <h2 class="text-2xl font-bold mb-4">
+                    Record Consultation Notes
+                </h2>
 
-                    <input
-                        type="text"
-                        id="studentId"
-                        class="w-full border rounded p-2"
-                        placeholder="Example: 23-LN-5177"
-                        autocomplete="off"
-                        required
-                    >
+                <form id="consultationForm" class="space-y-4">
 
-                    <p class="text-sm text-gray-500 mt-1">
-                        Enter the student's actual school ID.
-                    </p>
+                    <div>
+                        <label class="block font-semibold mb-2">
+                            Student School ID
+                        </label>
+
+                        <input type="text" id="studentId"
+                            class="w-full border rounded p-2"
+                            placeholder="Example: 23-LN-5177"
+                            autocomplete="off" required>
+
+                        <p class="text-sm text-gray-500 mt-1">
+                            Enter the student's actual school ID.
+                        </p>
+                    </div>
+
+                    <div>
+                        <label class="block font-semibold mb-2">
+                            Appointment ID (Optional)
+                        </label>
+
+                        <input type="number" id="appointmentId"
+                            class="w-full border rounded p-2"
+                            placeholder="Enter Appointment ID">
+                    </div>
+
+                    <div>
+                        <label class="block font-semibold mb-2">
+                            Consultation Notes
+                        </label>
+
+                        <textarea id="notes" rows="4"
+                            class="w-full border rounded p-2"
+                            placeholder="Enter consultation details..."
+                            required></textarea>
+                    </div>
+
+                    <button type="submit"
+                        class="bg-blue-700 text-white px-5 py-2 rounded hover:bg-blue-800">
+                        Save Consultation
+                    </button>
+
+                </form>
+            </section>
+
+            <!-- NURSE AND PHYSICIAN CAN VIEW RECORDS -->
+            <section class="bg-blue-50 rounded-lg shadow p-6 mt-6">
+
+                <h2 class="text-2xl font-bold mb-4">
+                    Consultation Records
+                </h2>
+
+                <p id="viewOnlyMessage"
+                    class="hidden text-sm text-blue-800 bg-blue-100 p-3 rounded mb-4">
+                    You are viewing consultation records in read-only mode.
+                </p>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+
+                        <thead>
+                            <tr class="bg-slate-200">
+                                <th class="p-3">Student Name</th>
+                                <th class="p-3">Staff Name</th>
+                                <th class="p-3">Notes</th>
+                                <th class="p-3">Date</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="consultationTable">
+                            <tr>
+                                <td colspan="4" class="p-4 text-center">
+                                    Loading consultation records...
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
                 </div>
+            </section>
 
-                <div>
-                    <label class="block font-semibold mb-2">
-                        Appointment ID (Optional)
-                    </label>
-
-                    <input
-                        type="number"
-                        id="appointmentId"
-                        class="w-full border rounded p-2"
-                        placeholder="Enter Appointment ID"
-                    >
-                </div>
-
-                <div>
-                    <label class="block font-semibold mb-2">
-                        Consultation Notes
-                    </label>
-
-                    <textarea
-                        id="notes"
-                        rows="4"
-                        class="w-full border rounded p-2"
-                        placeholder="Enter consultation details..."
-                        required
-                    ></textarea>
-                </div>
-
-                <button
-                    type="submit"
-                    class="bg-blue-700 text-white px-5 py-2 rounded hover:bg-blue-800"
-                >
-                    Save Consultation
-                </button>
-
-            </form>
-
-        </section>
-
-        <section class="bg-blue-50 rounded-lg shadow p-6 mt-6">
-
-            <h2 class="text-2xl font-bold mb-4">
-                Consultation Records
-            </h2>
-
-            <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse">
-
-                    <thead>
-                        <tr class="bg-slate-200">
-                            <th class="p-3">Student Name</th>
-                            <th class="p-3">Staff Name</th>
-                            <th class="p-3">Notes</th>
-                            <th class="p-3">Date</th>
-                        </tr>
-                    </thead>
-
-                    <tbody id="consultationTable">
-                        <tr>
-                            <td colspan="4" class="p-4 text-center">
-                                Loading consultation records...
-                            </td>
-                        </tr>
-                    </tbody>
-
-                </table>
-            </div>
-
-        </section>
-
-    </main>
+        </main>
     </div>
 
 <script src="/navigation.js"></script>
+
 <script>
+
+// GET LOGGED-IN STAFF ROLE
+async function loadStaffRole() {
+    try {
+        const response = await fetch('/api/staff/session');
+
+        if (!response.ok) {
+            window.location.href = '/login.html';
+            return;
+        }
+
+        const data = await response.json();
+
+        const staff = data.staff || data;
+
+        if (staff.role === 'physician') {
+            document.getElementById('consultationFormSection')
+                .classList.remove('hidden');
+        } else if (staff.role === 'nurse') {
+            document.getElementById('viewOnlyMessage')
+                .classList.remove('hidden');
+        } else {
+            alert('Unauthorized account role.');
+            window.location.href = '/login.html';
+            return;
+        }
+
+    } catch (error) {
+        console.error('Error checking staff role:', error);
+        alert('Unable to verify staff account.');
+    }
+}
+
 
 // LOAD CONSULTATION RECORDS
 async function loadConsultations() {
@@ -157,7 +197,7 @@ async function loadConsultations() {
         const data = await response.json();
 
         if (!response.ok) {
-            alert(data.message);
+            alert(data.message || 'Unable to load consultation records.');
             return;
         }
 
@@ -204,48 +244,55 @@ async function loadConsultations() {
 
 
 // SAVE CONSULTATION NOTES
-document.getElementById('consultationForm').addEventListener('submit', async (event) => {
-    event.preventDefault();
+document.getElementById('consultationForm')
+    .addEventListener('submit', async (event) => {
 
-    const student_id = document.getElementById('studentId').value.trim();
-    const appointmentValue = document.getElementById('appointmentId').value;
-    const notes = document.getElementById('notes').value.trim();
+        event.preventDefault();
 
-    const appointment_id = appointmentValue
-        ? Number(appointmentValue)
-        : null;
+        const student_id = document.getElementById('studentId').value.trim();
+        const appointmentValue = document.getElementById('appointmentId').value;
+        const notes = document.getElementById('notes').value.trim();
 
-    try {
-        const response = await fetch('/api/consultations', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                student_id,
-                appointment_id,
-                notes
-            })
-        });
+        const appointment_id = appointmentValue
+            ? Number(appointmentValue)
+            : null;
 
-        const data = await response.json();
+        try {
+            const response = await fetch('/api/consultations', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    student_id,
+                    appointment_id,
+                    notes
+                })
+            });
 
-        alert(data.message);
+            const data = await response.json();
 
-        if (response.ok) {
-            document.getElementById('consultationForm').reset();
-            loadConsultations();
+            alert(data.message || 'Request completed.');
+
+            if (response.ok) {
+                document.getElementById('consultationForm').reset();
+                loadConsultations();
+            }
+
+        } catch (error) {
+            console.error('Error saving consultation:', error);
+            alert('Unable to save consultation notes.');
         }
-
-    } catch (error) {
-        console.error('Error saving consultation:', error);
-        alert('Unable to save consultation notes.');
-    }
-});
+    });
 
 
-// LOAD RECORDS WHEN PAGE OPENS
-loadConsultations();
+// INITIALIZE PAGE
+async function initializePage() {
+    await loadStaffRole();
+    await loadConsultations();
+}
+
+initializePage();
 
 </script>
 
