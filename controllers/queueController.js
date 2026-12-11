@@ -1,7 +1,7 @@
 
 const dbPromise = require('../config/db');
 
-// GET ALL WALK-IN PATIENTS IN THE QUEUE
+// GET ALL PATIENTS IN THE QUEUE
 exports.getAllQueue = async (req, res) => {
     try {
         const db = await dbPromise;
@@ -15,12 +15,11 @@ exports.getAllQueue = async (req, res) => {
             FROM patient_queue
             JOIN students
                 ON patient_queue.student_id = students.id
-            WHERE patient_queue.queue_type = 'walk-in'
             ORDER BY patient_queue.queue_number ASC
         `);
 
         res.status(200).json({
-            message: 'Walk-in patient queue retrieved successfully!',
+            message: 'Patient queue retrieved successfully!',
             queue
         });
 
@@ -39,7 +38,7 @@ exports.addWalkIn = async (req, res) => {
     try {
         const { student_id } = req.body;
 
-        if (!student_id || !student_id.trim()) {
+        if (!student_id || !String(student_id).trim()) {
             return res.status(400).json({
                 message: 'Student ID is required.'
             });
@@ -47,10 +46,9 @@ exports.addWalkIn = async (req, res) => {
 
         const db = await dbPromise;
 
-        // Find student using the actual school ID
         const student = await db.get(
             `SELECT id FROM students WHERE student_id = ?`,
-            [student_id.trim()]
+            [String(student_id).trim()]
         );
 
         if (!student) {
@@ -59,8 +57,6 @@ exports.addWalkIn = async (req, res) => {
             });
         }
 
-        // Generate the next queue number
-        // Keep numbering unique across all existing queue records
         const nextQueue = await db.get(`
             SELECT COALESCE(MAX(queue_number), 0) + 1 AS nextNumber
             FROM patient_queue
@@ -68,8 +64,7 @@ exports.addWalkIn = async (req, res) => {
 
         const queueNumber = nextQueue.nextNumber;
 
-        // Insert using the student's internal database ID
-        await db.run(`
+        const result = await db.run(`
             INSERT INTO patient_queue
                 (student_id, queue_number, queue_type, status)
             VALUES (?, ?, 'walk-in', 'waiting')
@@ -78,12 +73,12 @@ exports.addWalkIn = async (req, res) => {
             queueNumber
         ]);
 
-        // Notify connected staff that the queue changed
         const io = req.app.get('io');
 
         if (io) {
             io.emit('queueUpdated', {
                 action: 'walk-in-added',
+                queue_id: result.lastID,
                 queue_number: queueNumber
             });
         }
@@ -103,7 +98,7 @@ exports.addWalkIn = async (req, res) => {
 };
 
 
-// GET CURRENT WALK-IN QUEUE STATUS
+// GET CURRENT PATIENT IN QUEUE
 exports.getCurrentStatus = async (req, res) => {
     try {
         const db = await dbPromise;
@@ -119,14 +114,13 @@ exports.getCurrentStatus = async (req, res) => {
             FROM patient_queue
             JOIN students
                 ON patient_queue.student_id = students.id
-            WHERE patient_queue.queue_type = 'walk-in'
-                AND patient_queue.status = 'waiting'
+            WHERE patient_queue.status = 'waiting'
             ORDER BY patient_queue.queue_number ASC
             LIMIT 1
         `);
 
         res.status(200).json({
-            message: 'Current walk-in queue status retrieved successfully!',
+            message: 'Current patient queue status retrieved successfully!',
             currentPatient: currentPatient || null
         });
 
@@ -140,7 +134,7 @@ exports.getCurrentStatus = async (req, res) => {
 };
 
 
-// UPDATE WALK-IN PATIENT QUEUE STATUS
+// UPDATE PATIENT QUEUE STATUS
 exports.updateQueueStatus = async (req, res) => {
     try {
         const { id } = req.params;
@@ -160,21 +154,19 @@ exports.updateQueueStatus = async (req, res) => {
 
         const db = await dbPromise;
 
-        // Update walk-in records only
         const result = await db.run(
             `UPDATE patient_queue
              SET status = ?
-             WHERE id = ? AND queue_type = 'walk-in'`,
+             WHERE id = ?`,
             [status, id]
         );
 
         if (result.changes === 0) {
             return res.status(404).json({
-                message: 'Walk-in queue patient not found.'
+                message: 'Queue patient not found.'
             });
         }
 
-        // Notify connected staff that the queue changed
         const io = req.app.get('io');
 
         if (io) {
@@ -186,14 +178,14 @@ exports.updateQueueStatus = async (req, res) => {
         }
 
         res.status(200).json({
-            message: 'Walk-in patient queue status updated successfully!'
+            message: 'Patient queue status updated successfully!'
         });
 
     } catch (error) {
         console.error('Error updating queue status:', error.message);
 
         res.status(500).json({
-            message: 'Failed to update queue status.'
+            message: 'Failed to update patient queue status.'
         });
     }
 };

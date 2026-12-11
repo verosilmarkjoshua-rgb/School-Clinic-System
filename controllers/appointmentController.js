@@ -44,7 +44,7 @@ exports.getAllAppointments = async (req, res) => {
 };
 
 
-// CHECK IN AN APPROVED APPOINTMENT
+// CHECK IN AN APPROVED APPOINTMENT (LEGACY FUNCTION)
 exports.checkInAppointment = async (req, res) => {
     try {
         const { id } = req.params;
@@ -84,7 +84,7 @@ exports.checkInAppointment = async (req, res) => {
 
         if (existingQueueEntry) {
             return res.status(409).json({
-                message: 'This appointment has already been checked in.'
+                message: 'This appointment is already in the queue.'
             });
         }
 
@@ -124,7 +124,7 @@ exports.checkInAppointment = async (req, res) => {
         }
 
         res.status(201).json({
-            message: 'Appointment checked in successfully!',
+            message: 'Appointment added to queue successfully!',
             queue: {
                 id: result.lastID,
                 appointment_id: Number(id),
@@ -141,7 +141,7 @@ exports.checkInAppointment = async (req, res) => {
         console.error('Appointment check-in error:', error.message);
 
         res.status(500).json({
-            message: 'Failed to check in appointment.'
+            message: 'Failed to add appointment to queue.'
         });
     }
 };
@@ -188,8 +188,10 @@ exports.createAppointment = async (req, res) => {
 };
 
 
-// UPDATE APPOINTMENT
+// UPDATE APPOINTMENT AND AUTOMATICALLY ADD APPROVED APPOINTMENTS TO QUEUE
 exports.updateAppointment = async (req, res) => {
+    const db = await dbPromise;
+
     try {
         const { id } = req.params;
 
@@ -199,8 +201,6 @@ exports.updateAppointment = async (req, res) => {
             reason,
             status
         } = req.body;
-
-        const db = await dbPromise;
 
         const existingAppointment = await db.get(
             'SELECT * FROM appointments WHERE id = ?',
@@ -213,6 +213,24 @@ exports.updateAppointment = async (req, res) => {
             });
         }
 
+        const newStatus = status ?? existingAppointment.status;
+
+        const normalizedStatus = String(newStatus).toLowerCase();
+
+        const allowedStatuses = [
+            'pending',
+            'approved',
+            'completed',
+            'rejected',
+            'cancelled'
+        ];
+
+        if (!allowedStatuses.includes(normalizedStatus)) {
+            return res.status(400).json({
+                message: 'Invalid appointment status.'
+            });
+        }
+
         const queueEntry = await db.get(
             `SELECT id FROM patient_queue
              WHERE appointment_id = ?`,
@@ -221,37 +239,101 @@ exports.updateAppointment = async (req, res) => {
 
         if (
             queueEntry &&
-            status !== undefined &&
-            String(status).toLowerCase() !==
+            normalizedStatus !==
                 String(existingAppointment.status).toLowerCase()
         ) {
             return res.status(400).json({
-                message: 'Appointment status cannot be changed after check-in.'
+                message: 'Appointment status cannot be changed after entering the queue.'
             });
         }
 
+        // Use a transaction so appointment and queue changes stay together.
+        await db.exec('BEGIN IMMEDIATE');
+
         await db.run(
             `UPDATE appointments
-            SET appointment_date = ?,
-                appointment_time = ?,
-                reason = ?,
-                status = ?
-            WHERE id = ?`,
+             SET appointment_date = ?,
+                 appointment_time = ?,
+                 reason = ?,
+                 status = ?
+             WHERE id = ?`,
             [
                 appointment_date ?? existingAppointment.appointment_date,
                 appointment_time ?? existingAppointment.appointment_time,
                 reason ?? existingAppointment.reason,
-                status ?? existingAppointment.status,
+                newStatus,
                 id
             ]
         );
 
+        let newQueueEntry = null;
+
+        // AUTOMATICALLY ADD APPROVED APPOINTMENT TO QUEUE
+        if (normalizedStatus === 'approved' && !queueEntry) {
+
+            const nextQueue = await db.get(`
+                SELECT COALESCE(MAX(queue_number), 0) + 1 AS nextNumber
+                FROM patient_queue
+            `);
+
+            const queueNumber = nextQueue.nextNumber;
+
+            const result = await db.run(`
+                INSERT INTO patient_queue
+                (
+                    student_id,
+                    appointment_id,
+                    queue_number,
+                    queue_type,
+                    status
+                )
+                VALUES (?, ?, ?, 'appointment', 'waiting')
+            `, [
+                existingAppointment.student_id,
+                id,
+                queueNumber
+            ]);
+
+            newQueueEntry = {
+                id: result.lastID,
+                appointment_id: Number(id),
+                queue_number: queueNumber,
+                queue_type: 'appointment',
+                status: 'waiting'
+            };
+        }
+
+        await db.exec('COMMIT');
+
+        // Notify connected staff after successful database changes.
+        if (newQueueEntry) {
+            const io = req.app.get('io');
+
+            if (io) {
+                io.emit('queueUpdated', {
+                    action: 'appointment-approved',
+                    queue_id: newQueueEntry.id,
+                    appointment_id: Number(id),
+                    queue_number: newQueueEntry.queue_number
+                });
+            }
+        }
+
         res.status(200).json({
-            message: 'Appointment updated successfully!'
+            message: newQueueEntry
+                ? 'Appointment approved and added to patient queue successfully!'
+                : 'Appointment updated successfully!',
+            queue: newQueueEntry
         });
 
     } catch (error) {
-        console.error(error.message);
+        try {
+            await db.exec('ROLLBACK');
+        } catch (rollbackError) {
+            console.error('Transaction rollback error:', rollbackError.message);
+        }
+
+        console.error('Error updating appointment:', error.message);
 
         res.status(500).json({
             message: 'Failed to update appointment.'
