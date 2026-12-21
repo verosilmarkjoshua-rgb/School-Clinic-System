@@ -1,3 +1,4 @@
+
 require('dotenv').config({ quiet: true });
 
 const express = require('express');
@@ -5,11 +6,14 @@ const http = require('http');
 const path = require('path');
 const { Server } = require('socket.io');
 const session = require('express-session');
+
 const dbPromise = require('./config/db');
 const initializeDatabase = require('./database/initDatabase');
+const seedSampleRecords = require('./database/seedSampleRecords');
 
 // IMPORT ROUTES
 const studentRoutes = require('./routes/studentRoutes');
+const studentAuthRoutes = require('./routes/studentAuthRoutes');
 const appointmentRoutes = require('./routes/appointmentRoutes');
 const queueRoutes = require('./routes/queueRoutes');
 const staffRoutes = require('./routes/staffRoutes');
@@ -65,15 +69,12 @@ app.use((req, res, next) => {
 
     const role = String(req.session.staff.role || '').toLowerCase();
 
-    if (
-        role !== 'nurse' &&
-        role !== 'doctor' &&
-        role !== 'pharmacist'
-    ) {
+    // ALLOW ONLY AUTHORIZED STAFF ROLES
+    if (!['nurse', 'doctor', 'pharmacist'].includes(role)) {
         return res.status(403).send('Access denied. Invalid staff role.');
     }
 
-    // PHYSICIAN CANNOT ACCESS NURSE DASHBOARD
+    // DOCTOR CANNOT ACCESS NURSE DASHBOARD
     if (
         (req.path === '/' || req.path === '/index.html') &&
         role === 'doctor'
@@ -81,11 +82,7 @@ app.use((req, res, next) => {
         return res.redirect('/physician.html');
     }
 
-    if (req.path === '/physician.html' && role === 'nurse') {
-        return res.redirect('/index.html');
-    }
-
-    // NURSE CANNOT ACCESS PHYSICIAN DASHBOARD
+    // NURSE CANNOT ACCESS DOCTOR DASHBOARD
     if (req.path === '/physician.html' && role === 'nurse') {
         return res.redirect('/index.html');
     }
@@ -94,17 +91,18 @@ app.use((req, res, next) => {
 });
 
 // SERVE FRONTEND FILES
-app.use(express.static('public'));
+app.use(express.static(path.join(__dirname, 'public')));
 
 // SYSTEM ARCHITECTURE PAGE
 app.get('/architecture', (req, res) => {
     res.sendFile(
-        require('path').join(__dirname, 'public', 'architecture.html')
+        path.join(__dirname, 'public', 'architecture.html')
     );
 });
 
 // API ROUTES
 app.use('/api/students', studentRoutes);
+app.use('/api/student-auth', studentAuthRoutes);
 app.use('/api/appointments', appointmentRoutes);
 app.use('/api/queue', queueRoutes);
 app.use('/api/staff', staffRoutes);
@@ -140,18 +138,41 @@ app.get('/test-db', async (req, res) => {
     }
 });
 
-// START SERVER AFTER DATABASE INITIALIZATION
+// START SERVER AFTER DATABASE INITIALIZATION AND SEEDING
 async function startServer() {
     try {
+        if (!process.env.SESSION_SECRET) {
+            throw new Error('SESSION_SECRET is missing.');
+        }
+
+        console.log('Connecting to database...');
+
+        const db = await dbPromise;
+
+        console.log('Database connection established.');
+
+        // 1. CREATE TABLES AND RUN MIGRATIONS
+        console.log('Initializing database and demo accounts...');
+
         await initializeDatabase();
 
+        console.log('Database initialization completed.');
+
+        // 2. INSERT MISSING SAMPLE RECORDS
+        console.log('Starting sample record seeding...');
+
+        await seedSampleRecords(db);
+
+        console.log('Sample record seeding completed.');
+
+        // 3. START EXPRESS SERVER
         const server = http.createServer(app);
         const io = new Server(server);
 
-        // Share the existing login session with Socket.IO
+        // SHARE LOGIN SESSION WITH SOCKET.IO
         io.engine.use(sessionMiddleware);
 
-        // Only logged-in clinic staff can connect
+        // ONLY AUTHENTICATED CLINIC STAFF CAN CONNECT
         io.use((socket, next) => {
             if (socket.request.session?.staff) {
                 return next();
@@ -160,7 +181,7 @@ async function startServer() {
             next(new Error('Unauthorized'));
         });
 
-        // Make Socket.IO available to API controllers
+        // MAKE SOCKET.IO AVAILABLE TO API CONTROLLERS
         app.set('io', io);
 
         io.on('connection', (socket) => {
@@ -171,12 +192,16 @@ async function startServer() {
             });
         });
 
-        server.listen(PORT, () => {
+        server.listen(PORT, '0.0.0.0', () => {
             console.log(`Server running on port ${PORT}`);
         });
 
     } catch (error) {
-        console.error('Server startup failed:', error);
+        console.error('======================================');
+        console.error('SERVER STARTUP FAILED');
+        console.error('======================================');
+        console.error(error);
+
         process.exit(1);
     }
 }
