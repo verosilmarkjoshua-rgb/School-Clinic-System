@@ -4,7 +4,7 @@ require('dotenv').config();
 const bcrypt = require('bcrypt');
 const dbPromise = require('../config/db');
 
-async function createPhysician() {
+async function createDoctor() {
     let db;
 
     try {
@@ -17,17 +17,27 @@ async function createPhysician() {
 
         if (!firstName || !lastName || !email || !password) {
             throw new Error(
-                'Please configure all physician details in .env'
+                'Please configure all doctor details in .env'
             );
         }
 
         const existingStaff = await db.get(
-            'SELECT id FROM clinic_staff WHERE email = ?',
+            'SELECT id, role FROM clinic_staff WHERE email = ?',
             [email]
         );
 
         if (existingStaff) {
-            console.log('A staff account with this email already exists.');
+            if (existingStaff.role === 'physician') {
+                await db.run(
+                    'UPDATE clinic_staff SET role = ? WHERE id = ?',
+                    ['doctor', existingStaff.id]
+                );
+
+                console.log('Existing physician account renamed to doctor.');
+            } else {
+                console.log('A staff account with this email already exists.');
+            }
+
             return;
         }
 
@@ -42,13 +52,13 @@ async function createPhysician() {
             lastName,
             email,
             hashedPassword,
-            'physician'
+            'doctor'
         ]);
 
-        console.log('Physician account created successfully!');
+        console.log('Doctor account created successfully!');
 
     } catch (error) {
-        console.error('Physician setup failed:', error.message);
+        console.error('Doctor setup failed:', error.message);
 
     } finally {
         if (db) {
@@ -57,4 +67,4 @@ async function createPhysician() {
     }
 }
 
-createPhysician();
+createDoctor();
