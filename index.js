@@ -64,16 +64,24 @@ app.use((req, res, next) => {
 
     const role = String(req.session.staff.role || '').toLowerCase();
 
-    if (role !== 'nurse' && role !== 'physician') {
+   if (
+    role !== 'nurse' &&
+    role !== 'doctor' &&
+    role !== 'pharmacist'
+) {
         return res.status(403).send('Access denied. Invalid staff role.');
     }
 
     // PHYSICIAN CANNOT ACCESS NURSE DASHBOARD
     if (
         (req.path === '/' || req.path === '/index.html') &&
-        role === 'physician'
+        role === 'doctor'
     ) {
         return res.redirect('/physician.html');
+    }
+
+    if (req.path === '/physician.html' && role === 'nurse') {
+        return res.redirect('/index.html');
     }
 
     // NURSE CANNOT ACCESS PHYSICIAN DASHBOARD
