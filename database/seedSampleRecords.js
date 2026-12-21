@@ -25,11 +25,17 @@ function getUpcomingDate(dayOfWeek, occurrence = 1) {
 // SEED SAMPLE RECORDS
 // ==========================================
 
-async function seedSampleRecords() {
-    const db = await dbPromise;
+async function seedSampleRecords(database = null) {
+    // When called by index.js, reuse its shared connection.
+    // When run directly, obtain the connection ourselves.
+    const ownsConnection = !database;
+    const db = database || await dbPromise;
+
+    let transactionStarted = false;
 
     try {
         await db.exec('BEGIN IMMEDIATE');
+        transactionStarted = true;
 
         // GET EXISTING STUDENTS
         const students = await db.all(`
@@ -186,6 +192,12 @@ async function seedSampleRecords() {
                 WHERE appointment_reference = ?
             `, [reference]);
 
+            if (!appointment) {
+                throw new Error(
+                    `Could not find appointment ${reference}.`
+                );
+            }
+
             appointmentIds.push(appointment.id);
         }
 
@@ -203,6 +215,12 @@ async function seedSampleRecords() {
                 FROM appointments
                 WHERE id = ?
             `, [appointmentId]);
+
+            if (!appointment) {
+                throw new Error(
+                    `Appointment ${appointmentId} not found.`
+                );
+            }
 
             const existingQueue = await db.get(`
                 SELECT id
@@ -354,6 +372,7 @@ async function seedSampleRecords() {
         console.log('Three medicine dispensing records seeded.');
 
         await db.exec('COMMIT');
+        transactionStarted = false;
 
         console.log('');
         console.log('======================================');
@@ -367,14 +386,30 @@ async function seedSampleRecords() {
         console.log('======================================');
 
     } catch (error) {
-        await db.exec('ROLLBACK');
-        console.error('Sample data seeding failed:', error.message);
+        if (transactionStarted) {
+            await db.exec('ROLLBACK');
+        }
+
+        console.error(
+            'Sample data seeding failed:',
+            error.message
+        );
+
         throw error;
+
     } finally {
-        await db.close();
+        // Never close the shared connection used by index.js.
+        if (ownsConnection) {
+            await db.close();
+        }
     }
 }
 
-seedSampleRecords().catch(() => {
-    process.exitCode = 1;
-});
+module.exports = seedSampleRecords;
+
+// Allow manual execution without auto-running on import.
+if (require.main === module) {
+    seedSampleRecords().catch(() => {
+        process.exitCode = 1;
+    });
+}
