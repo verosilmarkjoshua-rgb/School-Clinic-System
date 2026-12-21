@@ -5,18 +5,23 @@ const router = express.Router();
 const consultationController = require('../controllers/consultationController');
 const { requireRole } = require('../middleware/authMiddleware');
 
-// CREATE CONSULTATION NOTE - PHYSICIAN ONLY
+
+// CREATE CONSULTATION NOTE
+// DOCTOR ONLY
 router.post(
     '/',
-    requireRole('physician'),
+    requireRole('doctor'),
     consultationController.createNote
 );
 
-// VIEW ALL CONSULTATION NOTES - NURSE AND PHYSICIAN
+
+// VIEW ALL CONSULTATION NOTES
+// NURSE, DOCTOR, AND PHARMACIST
 router.get(
     '/',
-    requireRole('nurse', 'physician'),
+    requireRole('nurse', 'doctor', 'pharmacist'),
     consultationController.getAllNotes
 );
+
 
 module.exports = router;

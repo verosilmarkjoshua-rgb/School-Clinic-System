@@ -1,0 +1,1041 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>MediQueue - System Architecture</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/styles.css">
+
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+
+        /* MAIN CONTENT */
+        .architecture-main {
+            min-width: 0;
+            flex: 1;
+            padding: 32px;
+        }
+
+        .architecture-container {
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* ARCHITECTURE CARDS */
+        .architecture-card {
+            background: #ffffff;
+            border: 1px solid #dbe3ed;
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+            min-width: 0;
+        }
+
+        .architecture-card h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #1e293b;
+        }
+
+        .architecture-card p,
+        .architecture-card li {
+            color: #64748b;
+            line-height: 1.65;
+            overflow-wrap: anywhere;
+        }
+
+        .architecture-section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 16px;
+        }
+
+        .architecture-muted {
+            color: #64748b;
+        }
+
+        /* ARCHITECTURE LAYERS */
+        .architecture-layer {
+            border-left: 5px solid #1d4ed8;
+        }
+
+        .architecture-layer-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #dbeafe;
+            color: #1e40af;
+            font-weight: 800;
+            margin-right: 8px;
+        }
+
+        /* STATUS INDICATORS */
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 11px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            white-space: nowrap;
+            margin-top: 12px;
+        }
+
+        .status-live {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-inactive {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-simulated {
+            background: #ede9fe;
+            color: #5b21b6;
+        }
+
+        .status-planned {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .status-unverified {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        /* FLOW DIAGRAMS */
+        .flow-step {
+            background: #ffffff;
+            border: 1px solid #dbe3ed;
+            border-radius: 12px;
+            padding: 18px;
+            text-align: center;
+            min-width: 0;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.03);
+        }
+
+        .flow-step h4 {
+            color: #1e293b;
+        }
+
+        .flow-step p {
+            color: #64748b;
+        }
+
+        .flow-arrow {
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #2563eb;
+            padding: 5px;
+        }
+
+        /* COMPONENT CARDS */
+        .component-card {
+            background: #eff6ff;
+            border: 1px solid #dbeafe;
+            border-radius: 10px;
+            padding: 18px;
+        }
+
+        .component-card h4 {
+            color: #1e3a8a;
+        }
+
+        .component-card p {
+            color: #64748b;
+        }
+
+        /* RESPONSIVE DESIGN */
+        @media (max-width: 768px) {
+            .architecture-main {
+                padding: 18px;
+            }
+
+            .architecture-card {
+                padding: 16px;
+            }
+
+            .architecture-section-title {
+                font-size: 1.25rem;
+            }
+
+            .architecture-header {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 14px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .architecture-main {
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body class="min-h-screen">
+
+    <!-- HEADER: SAME DESIGN AS AI SLOP PAGE -->
+    <header class="bg-blue-700 text-white p-5 shadow flex justify-between items-center architecture-header">
+
+        <div class="flex items-center gap-3">
+
+            <img
+                src="/images/logo.png"
+                alt=""
+                aria-hidden="true"
+                class="h-24 w-24 object-contain"
+            >
+
+            <div>
+                <h1 class="text-4xl font-bold text-amber-300">
+                    MediQueue
+                </h1>
+
+                <p class="text-sm text-blue-100">
+                    Appointment and Patient Queue Management
+                </p>
+            </div>
+
+        </div>
+
+        <div class="flex items-center gap-4">
+
+            <div class="flex items-center gap-2 text-blue-50">
+
+                <svg
+                    class="h-6 w-6"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                >
+                    <path d="M20 21a8 8 0 0 0-16 0"></path>
+                    <circle cx="12" cy="8" r="4"></circle>
+                </svg>
+
+                <span id="staffAccountName" class="font-semibold">
+                    Loading account...
+                </span>
+
+            </div>
+
+            <button
+                id="logoutButton"
+                class="bg-slate-100 text-blue-900 px-5 py-2 rounded-lg font-semibold hover:bg-slate-200"
+            >
+                Logout
+            </button>
+
+        </div>
+
+    </header>
+
+
+    <!-- PAGE LAYOUT -->
+    <div class="flex min-h-screen">
+
+        <!-- SIDEBAR: SAME DESIGN AS AI SLOP PAGE -->
+        <aside class="bg-blue-900 w-64 p-5 border-r border-blue-800 shadow-sm">
+
+            <h2 class="text-xl font-bold text-blue-50 mb-5">
+                Navigation
+            </h2>
+
+            <nav
+                id="clinic-navigation"
+                class="space-y-3"
+                aria-label="Main navigation"
+            ></nav>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+        <main class="architecture-main">
+
+            <div class="architecture-container">
+
+                <!-- PAGE INTRODUCTION -->
+                <section class="mb-8">
+
+                    <p class="text-sm font-semibold text-blue-600 mb-2">
+                        SYSTEM DOCUMENTATION
+                    </p>
+
+                    <h2 class="text-3xl font-bold mb-3 text-slate-800">
+                        MediQueue System Architecture
+                    </h2>
+
+                    <p class="architecture-muted max-w-4xl leading-relaxed">
+                        MediQueue is a web-based school clinic management system
+                        that helps clinic personnel manage student appointments,
+                        patient queues, consultation records, and medicine
+                        dispensing. It uses a Node.js and Express backend, an
+                        SQLite database, and Socket.IO for real-time communication
+                        between connected users.
+                    </p>
+
+                </section>
+
+
+                <!-- STATUS LEGEND -->
+                <section class="architecture-card mb-8">
+
+                    <h3>System Status Legend</h3>
+
+                    <div class="flex flex-wrap gap-3 mt-3">
+                        <span class="status status-live">● Live</span>
+                        <span class="status status-inactive">● Inactive</span>
+                        <span class="status status-simulated">● Simulated</span>
+                        <span class="status status-planned">● Planned</span>
+                        <span class="status status-unverified">● Unverified</span>
+                    </div>
+
+                    <p class="text-sm mt-3">
+                        Live means the component is implemented in the application.
+                        Inactive means it is configured but not currently enabled.
+                        Simulated means it is represented by sample or demonstration
+                        behavior. Planned means it has not yet been implemented.
+                        Unverified means its actual deployment or configuration
+                        has not yet been confirmed.
+                    </p>
+
+                </section>
+
+
+                <!-- ARCHITECTURE LAYERS -->
+                <section class="mb-10">
+
+                    <h2 class="architecture-section-title">
+                        System Architecture Layers
+                    </h2>
+
+                    <p class="architecture-muted mb-5">
+                        The following layers show how users interact with the
+                        MediQueue application, how requests are processed, and
+                        where system records are stored.
+                    </p>
+
+
+                    <!-- LAYER 1: USERS -->
+                    <div class="architecture-card architecture-layer mb-4">
+
+                        <h3>
+                            <span class="architecture-layer-number">1</span>
+                            Users and Access Roles
+                        </h3>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-4">
+
+                            <div class="component-card">
+                                <h4 class="font-bold">Nurse</h4>
+                                <p class="text-sm mt-1">
+                                    Manages appointments, patient queues,
+                                    consultations, medicines, and statistics.
+                                </p>
+                                <span class="status status-live">Live</span>
+                            </div>
+
+                            <div class="component-card">
+                                <h4 class="font-bold">Doctor</h4>
+                                <p class="text-sm mt-1">
+                                    Views appointments and queues and manages
+                                    consultation records.
+                                </p>
+                                <span class="status status-live">Live</span>
+                            </div>
+
+                            <div class="component-card">
+                                <h4 class="font-bold">Pharmacist</h4>
+                                <p class="text-sm mt-1">
+                                    Accesses clinic records and handles
+                                    medicine dispensing.
+                                </p>
+                                <span class="status status-live">Live</span>
+                            </div>
+
+                            <div class="component-card">
+                                <h4 class="font-bold">Student</h4>
+                                <p class="text-sm mt-1">
+                                    Uses the student-facing functions for
+                                    clinic-related appointment activities.
+                                </p>
+                                <span class="status status-live">Live</span>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="flow-arrow">↓ HTTPS / Browser Requests</div>
+
+
+                    <!-- LAYER 2: HOSTING -->
+                    <div class="architecture-card architecture-layer mb-4">
+
+                        <h3>
+                            <span class="architecture-layer-number">2</span>
+                            Hosting and Delivery
+                        </h3>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+
+                            <div>
+                                <h4 class="font-bold text-slate-800">
+                                    Node.js Runtime
+                                </h4>
+
+                                <p class="text-sm mt-1">
+                                    Runs the server-side JavaScript application.
+                                </p>
+
+                                <span class="status status-live">Live</span>
+                            </div>
+
+                            <div>
+                                <h4 class="font-bold text-slate-800">
+                                    Deployment Platform
+                                </h4>
+
+                                <p class="text-sm mt-1">
+                                    The production hosting provider and live
+                                    deployment configuration have not yet been
+                                    confirmed in the reviewed project details.
+                                </p>
+
+                                <span class="status status-unverified">
+                                    Unverified
+                                </span>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="flow-arrow">
+                        ↓ Serves Web Pages and Application Requests
+                    </div>
+
+
+                    <!-- LAYER 3: FRONTEND -->
+                    <div class="architecture-card architecture-layer mb-4">
+
+                        <h3>
+                            <span class="architecture-layer-number">3</span>
+                            Frontend Layer
+                        </h3>
+
+                        <p class="mb-4">
+                            The frontend provides the pages and controls used
+                            by clinic personnel and students.
+                        </p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                            <div>
+                                <h4 class="font-bold text-slate-800">
+                                    Web Technologies
+                                </h4>
+
+                                <ul class="list-disc pl-5 text-sm mt-2">
+                                    <li>HTML for page structure</li>
+                                    <li>CSS for styling</li>
+                                    <li>JavaScript for browser interactions</li>
+                                    <li>Tailwind CSS CDN on applicable pages</li>
+                                </ul>
+
+                                <span class="status status-live">Live</span>
+                            </div>
+
+                            <div>
+                                <h4 class="font-bold text-slate-800">
+                                    Application Pages
+                                </h4>
+
+                                <ul class="list-disc pl-5 text-sm mt-2">
+                                    <li>Nurse Dashboard</li>
+                                    <li>Doctor Dashboard</li>
+                                    <li>Pharmacist Dashboard</li>
+                                    <li>Appointments</li>
+                                    <li>Patient Queue</li>
+                                    <li>Consultation Notes</li>
+                                    <li>Medicine Dispensing</li>
+                                    <li>Monthly Statistics</li>
+                                </ul>
+
+                                <span class="status status-live">Live</span>
+                            </div>
+
+                        </div>
+
+                        <div class="mt-5 pt-4 border-t border-slate-200">
+                            <h4 class="font-bold text-slate-800">
+                                Frontend Communication
+                            </h4>
+
+                            <p class="text-sm mt-1">
+                                Browser JavaScript sends HTTP requests to Express
+                                routes and uses Socket.IO connections for supported
+                                real-time updates.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <div class="flow-arrow">
+                        ↓ HTTP / JSON and Socket.IO Events
+                    </div>
+
+
+                    <!-- LAYER 4: BACKEND -->
+                    <div class="architecture-card architecture-layer mb-4">
+
+                        <h3>
+                            <span class="architecture-layer-number">4</span>
+                            Backend Layer
+                        </h3>
+
+                        <p class="mb-4">
+                            The backend receives requests, checks sessions,
+                            processes clinic operations, and communicates
+                            with the database.
+                        </p>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+
+                            <div class="component-card">
+                                <h4 class="font-bold">Express Application</h4>
+                                <p class="text-sm mt-2">
+                                    Handles incoming HTTP requests and serves
+                                    the frontend files.
+                                </p>
+                                <span class="status status-live">Live</span>
+                            </div>
+
+                            <div class="component-card">
+                                <h4 class="font-bold">Route Handlers</h4>
+                                <p class="text-sm mt-2">
+                                    Organize API endpoints for students,
+                                    staff authentication, appointments,
+                                    queues, and other clinic operations.
+                                </p>
+                                <span class="status status-live">Live</span>
+                            </div>
+
+                            <div class="component-card">
+                                <h4 class="font-bold">Session Middleware</h4>
+                                <p class="text-sm mt-2">
+                                    Manages staff and student session
+                                    information for authenticated access.
+                                </p>
+                                <span class="status status-live">Live</span>
+                            </div>
+
+                            <div class="component-card">
+                                <h4 class="font-bold">Controllers</h4>
+                                <p class="text-sm mt-2">
+                                    Process application requests and coordinate
+                                    the corresponding clinic operations.
+                                </p>
+                                <span class="status status-live">Live</span>
+                            </div>
+
+                            <div class="component-card">
+                                <h4 class="font-bold">Database Access</h4>
+                                <p class="text-sm mt-2">
+                                    Executes database operations through the
+                                    application's SQLite database connection.
+                                </p>
+                                <span class="status status-live">Live</span>
+                            </div>
+
+                            <div class="component-card">
+                                <h4 class="font-bold">Socket.IO</h4>
+                                <p class="text-sm mt-2">
+                                    Supports real-time communication for
+                                    connected clinic users.
+                                </p>
+                                <span class="status status-live">Live</span>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="flow-arrow">↓ SQL Queries</div>
+
+
+                    <!-- LAYER 5: DATA -->
+                    <div class="architecture-card architecture-layer mb-4">
+
+                        <h3>
+                            <span class="architecture-layer-number">5</span>
+                            Data Layer
+                        </h3>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+
+                            <div>
+                                <h4 class="font-bold text-slate-800">
+                                    SQLite Database
+                                </h4>
+
+                                <p class="text-sm mt-1">
+                                    Stores the application's clinic records
+                                    in a relational database.
+                                </p>
+
+                                <span class="status status-live">Live</span>
+                            </div>
+
+                            <div>
+                                <h4 class="font-bold text-slate-800">
+                                    Database Tables
+                                </h4>
+
+                                <ul class="list-disc pl-5 text-sm mt-2">
+                                    <li><strong>students</strong> – student records</li>
+                                    <li><strong>clinic_staff</strong> – clinic personnel</li>
+                                    <li><strong>appointments</strong> – appointment records</li>
+                                    <li><strong>patient_queue</strong> – queue entries</li>
+                                    <li><strong>consultation_notes</strong> – consultation records</li>
+                                    <li><strong>medicine_dispensing</strong> – medicine dispensing records</li>
+                                </ul>
+
+                                <span class="status status-live">Live</span>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="flow-arrow">↓ External Service Connections</div>
+
+
+                    <!-- LAYER 6: EXTERNAL SERVICES -->
+                    <div class="architecture-card architecture-layer">
+
+                        <h3>
+                            <span class="architecture-layer-number">6</span>
+                            External APIs and Payment Services
+                        </h3>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+
+                            <div>
+                                <h4 class="font-bold text-slate-800">
+                                    External APIs
+                                </h4>
+
+                                <p class="text-sm mt-1">
+                                    No external third-party API integration
+                                    has been confirmed as part of the current
+                                    clinic workflow.
+                                </p>
+
+                                <span class="status status-inactive">
+                                    Not Integrated
+                                </span>
+                            </div>
+
+                            <div>
+                                <h4 class="font-bold text-slate-800">
+                                    Payment Provider
+                                </h4>
+
+                                <p class="text-sm mt-1">
+                                    MediQueue does not currently include a
+                                    payment processing integration.
+                                </p>
+
+                                <span class="status status-planned">
+                                    Not Implemented
+                                </span>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- BUILD AND DEPLOYMENT PIPELINE -->
+                <section class="mb-10">
+
+                    <h2 class="architecture-section-title">
+                        Build and Deployment Pipeline
+                    </h2>
+
+                    <p class="architecture-muted mb-5">
+                        This illustrates the development and delivery process.
+                        The actual production deployment provider and automated
+                        deployment configuration still need verification.
+                    </p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+
+                        <div class="flow-step">
+                            <div class="text-2xl mb-2">💻</div>
+                            <h3 class="font-bold">1. Local Development</h3>
+                            <p class="text-sm mt-2">
+                                Developers edit and test the application
+                                on a local computer.
+                            </p>
+                            <span class="status status-live">Live</span>
+                        </div>
+
+                        <div class="flow-step">
+                            <div class="text-2xl mb-2">↓</div>
+                            <h3 class="font-bold">2. GitHub Repository</h3>
+                            <p class="text-sm mt-2">
+                                Source code is stored and version-controlled
+                                in the project repository.
+                            </p>
+                            <span class="status status-live">Configured</span>
+                        </div>
+
+                        <div class="flow-step">
+                            <div class="text-2xl mb-2">⚙️</div>
+                            <h3 class="font-bold">3. Build and Deployment</h3>
+                            <p class="text-sm mt-2">
+                                Production build and deployment platform
+                                are not yet verified.
+                            </p>
+                            <span class="status status-unverified">Unverified</span>
+                        </div>
+
+                        <div class="flow-step">
+                            <div class="text-2xl mb-2">🌐</div>
+                            <h3 class="font-bold">4. Live Application</h3>
+                            <p class="text-sm mt-2">
+                                The deployed MediQueue URL and production
+                                availability need confirmation.
+                            </p>
+                            <span class="status status-unverified">Unverified</span>
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- RUNTIME FLOWS -->
+                <section class="mb-10">
+
+                    <h2 class="architecture-section-title">
+                        Key Runtime Flows
+                    </h2>
+
+                    <p class="architecture-muted mb-5">
+                        These flows describe how the main clinic operations
+                        move through the frontend, backend, and database.
+                    </p>
+
+
+                    <!-- FLOW 1 -->
+                    <div class="architecture-card mb-6">
+
+                        <h3>1. Student Appointment Booking</h3>
+
+                        <div class="grid grid-cols-1 md:grid-cols-5 gap-2 items-center mt-4">
+
+                            <div class="flow-step">
+                                <h4 class="font-bold">Student</h4>
+                                <p class="text-sm mt-1">Opens appointment page</p>
+                            </div>
+
+                            <div class="flow-arrow">→</div>
+
+                            <div class="flow-step">
+                                <h4 class="font-bold">Frontend</h4>
+                                <p class="text-sm mt-1">Submits appointment details</p>
+                            </div>
+
+                            <div class="flow-arrow">→</div>
+
+                            <div class="flow-step">
+                                <h4 class="font-bold">Express API</h4>
+                                <p class="text-sm mt-1">Processes the request</p>
+                            </div>
+
+                        </div>
+
+                        <div class="flow-arrow">↓</div>
+
+                        <div class="flow-step max-w-2xl mx-auto">
+                            <h4 class="font-bold">SQLite Database</h4>
+                            <p class="text-sm mt-1">
+                                Stores the appointment record. The application
+                                can then retrieve appointment information
+                                for authorized clinic staff.
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <!-- FLOW 2 -->
+                    <div class="architecture-card mb-6">
+
+                        <h3>2. Nurse Patient Queue Management</h3>
+
+                        <div class="grid grid-cols-1 md:grid-cols-5 gap-2 items-center mt-4">
+
+                            <div class="flow-step">
+                                <h4 class="font-bold">Nurse</h4>
+                                <p class="text-sm mt-1">Opens patient queue</p>
+                            </div>
+
+                            <div class="flow-arrow">→</div>
+
+                            <div class="flow-step">
+                                <h4 class="font-bold">Frontend</h4>
+                                <p class="text-sm mt-1">Requests queue records</p>
+                            </div>
+
+                            <div class="flow-arrow">→</div>
+
+                            <div class="flow-step">
+                                <h4 class="font-bold">Express API</h4>
+                                <p class="text-sm mt-1">Retrieves queue data</p>
+                            </div>
+
+                        </div>
+
+                        <div class="flow-arrow">↓</div>
+
+                        <div class="flow-step max-w-2xl mx-auto">
+                            <h4 class="font-bold">SQLite and Socket.IO</h4>
+                            <p class="text-sm mt-1">
+                                Queue information is stored in SQLite.
+                                Socket.IO supports real-time communication
+                                for connected clients where queue updates
+                                are emitted by the application.
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <!-- FLOW 3 -->
+                    <div class="architecture-card mb-6">
+
+                        <h3>3. Doctor Consultation</h3>
+
+                        <div class="grid grid-cols-1 md:grid-cols-5 gap-2 items-center mt-4">
+
+                            <div class="flow-step">
+                                <h4 class="font-bold">Doctor</h4>
+                                <p class="text-sm mt-1">Reviews patient information</p>
+                            </div>
+
+                            <div class="flow-arrow">→</div>
+
+                            <div class="flow-step">
+                                <h4 class="font-bold">Frontend</h4>
+                                <p class="text-sm mt-1">Submits consultation notes</p>
+                            </div>
+
+                            <div class="flow-arrow">→</div>
+
+                            <div class="flow-step">
+                                <h4 class="font-bold">Backend</h4>
+                                <p class="text-sm mt-1">Processes consultation data</p>
+                            </div>
+
+                        </div>
+
+                        <div class="flow-arrow">↓</div>
+
+                        <div class="flow-step max-w-2xl mx-auto">
+                            <h4 class="font-bold">SQLite Database</h4>
+                            <p class="text-sm mt-1">
+                                Saves consultation information in the
+                                consultation_notes table.
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <!-- FLOW 4 -->
+                    <div class="architecture-card">
+
+                        <h3>4. Medicine Dispensing</h3>
+
+                        <div class="grid grid-cols-1 md:grid-cols-5 gap-2 items-center mt-4">
+
+                            <div class="flow-step">
+                                <h4 class="font-bold">Pharmacist</h4>
+                                <p class="text-sm mt-1">Records medicine dispensing</p>
+                            </div>
+
+                            <div class="flow-arrow">→</div>
+
+                            <div class="flow-step">
+                                <h4 class="font-bold">Frontend</h4>
+                                <p class="text-sm mt-1">Sends dispensing details</p>
+                            </div>
+
+                            <div class="flow-arrow">→</div>
+
+                            <div class="flow-step">
+                                <h4 class="font-bold">Backend</h4>
+                                <p class="text-sm mt-1">Processes the record</p>
+                            </div>
+
+                        </div>
+
+                        <div class="flow-arrow">↓</div>
+
+                        <div class="flow-step max-w-2xl mx-auto">
+                            <h4 class="font-bold">SQLite Database</h4>
+                            <p class="text-sm mt-1">
+                                Stores the medicine dispensing record in
+                                the medicine_dispensing table.
+                            </p>
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- IMPLEMENTATION NOTES -->
+                <section class="architecture-card mb-8">
+
+                    <h2 class="architecture-section-title">
+                        Implementation Notes
+                    </h2>
+
+                    <ul class="list-disc pl-6 space-y-2">
+
+                        <li>
+                            MediQueue uses Node.js and Express for its
+                            server-side application.
+                        </li>
+
+                        <li>
+                            SQLite is used to store student, staff,
+                            appointment, queue, consultation, and
+                            medicine dispensing records.
+                        </li>
+
+                        <li>
+                            Express session middleware handles
+                            authenticated user sessions.
+                        </li>
+
+                        <li>
+                            Socket.IO provides real-time communication
+                            for supported application updates.
+                        </li>
+
+                        <li>
+                            The application has separate staff roles:
+                            nurse, doctor, and pharmacist.
+                        </li>
+
+                        <li>
+                            The student account uses a separate
+                            student authentication flow.
+                        </li>
+
+                        <li>
+                            Doctor availability and calendar scheduling
+                            are not represented as implemented features.
+                            They should be marked as planned if added later.
+                        </li>
+
+                        <li>
+                            External payment processing and third-party
+                            clinic API integrations are not currently
+                            included in the confirmed system architecture.
+                        </li>
+
+                    </ul>
+
+                </section>
+
+
+                <!-- COLOR LEGEND -->
+                <section class="architecture-card">
+
+                    <h2 class="architecture-section-title">
+                        Architecture Color Legend
+                    </h2>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+
+                        <div class="flex items-center gap-3">
+                            <span class="w-5 h-5 rounded bg-blue-600"></span>
+                            <p class="text-sm">Application layers</p>
+                        </div>
+
+                        <div class="flex items-center gap-3">
+                            <span class="w-5 h-5 rounded bg-green-500"></span>
+                            <p class="text-sm">Implemented components</p>
+                        </div>
+
+                        <div class="flex items-center gap-3">
+                            <span class="w-5 h-5 rounded bg-amber-400"></span>
+                            <p class="text-sm">Inactive components</p>
+                        </div>
+
+                        <div class="flex items-center gap-3">
+                            <span class="w-5 h-5 rounded bg-red-500"></span>
+                            <p class="text-sm">Planned components</p>
+                        </div>
+
+                    </div>
+
+                    <p class="text-sm mt-5">
+                        Features marked as planned, inactive, or unverified
+                        should not be considered fully operational parts
+                        of the current MediQueue application.
+                    </p>
+
+                </section>
+
+
+                <!-- FOOTER -->
+                <footer class="text-center architecture-muted text-sm mt-8 pb-4">
+                    MediQueue — System Architecture Documentation
+                </footer>
+
+            </div>
+
+        </main>
+
+    </div>
+
+
+    <!-- MEDIQUEUE NAVIGATION SCRIPT -->
+    <script src="/navigation.js"></script>
+
+</body>
+</html>

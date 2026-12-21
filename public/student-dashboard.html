@@ -1,0 +1,518 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediQueue - Student Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+
+<body class="bg-slate-50 min-h-screen">
+
+    <!-- HEADER -->
+    <header class="bg-blue-700 text-white p-5 shadow flex justify-between items-center">
+        <div class="flex items-center gap-3">
+            <img src="/images/logo.png" alt="" aria-hidden="true" class="h-24 w-24 object-contain">
+
+            <div>
+                <h1 class="text-4xl font-bold text-amber-300">MediQueue</h1>
+                <p class="text-sm text-blue-100">
+                    Appointment and Patient Queue Management
+                </p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-4">
+            <div class="flex items-center gap-2 text-blue-50">
+                <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.8"
+                    stroke-linecap="round" stroke-linejoin="round"
+                    aria-hidden="true">
+                    <path d="M20 21a8 8 0 0 0-16 0"></path>
+                    <circle cx="12" cy="8" r="4"></circle>
+                </svg>
+
+                <span id="studentAccountName" class="font-semibold">
+                    Loading account...
+                </span>
+            </div>
+
+            <button id="logoutButton"
+                class="bg-slate-100 text-blue-900 px-5 py-2 rounded-lg font-semibold hover:bg-slate-200">
+                Logout
+            </button>
+        </div>
+    </header>
+
+    <div class="flex min-h-screen">
+
+        <!-- SIDEBAR -->
+        <aside class="bg-blue-900 w-64 p-5 border-r border-blue-800 shadow-sm shrink-0">
+            <h2 class="text-xl font-bold text-blue-50 mb-5">
+                Navigation
+            </h2>
+
+            <nav class="space-y-3">
+                <a href="/student-dashboard.html"
+                    class="block bg-blue-100 text-blue-700 p-3 rounded-lg font-semibold">
+                    Dashboard
+                </a>
+
+                <a href="/student-booking.html"
+                    class="block text-blue-50 p-3 hover:bg-blue-800 rounded-lg">
+                    Book Appointment
+                </a>
+
+                <a href="/student-status.html"
+                    class="block text-blue-50 p-3 hover:bg-blue-800 rounded-lg">
+                    Appointment Status
+                </a>
+
+                <a href="#appointmentHistory"
+                    class="block text-blue-50 p-3 hover:bg-blue-800 rounded-lg">
+                    Appointment History
+                </a>
+
+                <a href="#patientQueue"
+                    class="block text-blue-50 p-3 hover:bg-blue-800 rounded-lg">
+                    Patient Queue
+                </a>
+
+                <a href="#consultationResults"
+                    class="block text-blue-50 p-3 hover:bg-blue-800 rounded-lg">
+                    Consultation Results
+                </a>
+
+                <a href="#studentProfile"
+                    class="block text-blue-50 p-3 hover:bg-blue-800 rounded-lg">
+                    My Profile
+                </a>
+            </nav>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="flex-1 p-8 min-w-0">
+
+            <h2 class="text-3xl font-bold text-gray-800">
+                Student Dashboard
+            </h2>
+
+            <p class="text-gray-500 mt-2 mb-6">
+                Welcome to your MediQueue student portal.
+            </p>
+
+            <!-- WELCOME CARD -->
+            <section class="bg-blue-50 p-6 rounded-xl shadow mb-8">
+                <h3 class="text-2xl font-bold text-blue-800">
+                    Welcome, <span id="studentName">Student</span>!
+                </h3>
+
+                <p class="text-gray-600 mt-2">
+                    Manage your clinic appointments and monitor your clinic information.
+                </p>
+            </section>
+
+            <!-- STUDENT SERVICES -->
+            <section>
+                <h2 class="text-2xl font-bold text-gray-800 mb-5">
+                    Student Services
+                </h2>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                    <a href="/student-booking.html"
+                        class="block bg-blue-50 p-6 rounded-xl shadow hover:shadow-lg hover:bg-blue-100 transition">
+                        <h3 class="font-bold text-xl text-blue-800">
+                            Appointment Booking
+                        </h3>
+                        <p class="text-gray-500 mt-2">
+                            Request an appointment with the school clinic.
+                        </p>
+                    </a>
+
+                    <a href="/student-status.html"
+                        class="block bg-blue-50 p-6 rounded-xl shadow hover:shadow-lg hover:bg-blue-100 transition">
+                        <h3 class="font-bold text-xl text-blue-800">
+                            Appointment Status
+                        </h3>
+                        <p class="text-gray-500 mt-2">
+                            Check your pending, approved, rejected, and completed appointments.
+                        </p>
+                    </a>
+
+                    <!-- APPOINTMENT HISTORY -->
+                    <div id="appointmentHistory"
+                        class="bg-blue-50 p-6 rounded-xl shadow md:col-span-2">
+
+                        <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+                            <div>
+                                <h3 class="font-bold text-xl text-blue-800">
+                                    Appointment History
+                                </h3>
+                                <p class="text-gray-500 mt-2">
+                                    Your current and previous clinic appointments.
+                                </p>
+                            </div>
+
+                            <button id="refreshAppointments"
+                                class="bg-blue-700 text-white px-4 py-2 rounded-lg hover:bg-blue-800">
+                                Refresh
+                            </button>
+                        </div>
+
+                        <p id="appointmentLoading" class="text-gray-500">
+                            Loading appointment history...
+                        </p>
+
+                        <div id="appointmentList" class="space-y-4"></div>
+                    </div>
+
+                    <!-- PATIENT QUEUE -->
+                    <div id="patientQueue"
+                        class="bg-blue-50 p-6 rounded-xl shadow md:col-span-2">
+
+                        <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+                            <div>
+                                <h3 class="font-bold text-xl text-blue-800">
+                                    Patient Queue
+                                </h3>
+
+                                <p class="text-gray-500 mt-2">
+                                    Check your queue number, current status, and position.
+                                </p>
+                            </div>
+
+                            <button id="refreshQueue"
+                                class="bg-blue-700 text-white px-4 py-2 rounded-lg hover:bg-blue-800">
+                                Refresh Queue
+                            </button>
+                        </div>
+
+                        <p id="queueLoading" class="text-gray-500">
+                            Loading queue information...
+                        </p>
+
+                        <div id="queueList" class="space-y-4"></div>
+                    </div>
+
+                    <!-- CONSULTATION RESULTS -->
+                    <div id="consultationResults"
+                        class="bg-blue-50 p-6 rounded-xl shadow">
+
+                        <h3 class="font-bold text-xl text-blue-800">
+                            Consultation Results
+                        </h3>
+
+                        <p class="text-gray-500 mt-2">
+                            View consultation results released by the school physician.
+                        </p>
+
+                        <p class="text-sm text-gray-500 mt-4">
+                            Only released results will be displayed.
+                        </p>
+                    </div>
+
+                    <!-- STUDENT PROFILE -->
+                    <div id="studentProfile"
+                        class="bg-blue-50 p-6 rounded-xl shadow">
+
+                        <h3 class="font-bold text-xl text-blue-800 mb-4">
+                            My Student Profile
+                        </h3>
+
+                        <div class="grid grid-cols-1 gap-4 text-gray-700">
+                            <p>
+                                <strong>Student ID:</strong>
+                                <span id="studentId">Loading...</span>
+                            </p>
+
+                            <p>
+                                <strong>Email:</strong>
+                                <span id="studentEmail">Loading...</span>
+                            </p>
+
+                            <p>
+                                <strong>Course:</strong>
+                                <span id="studentCourse">Loading...</span>
+                            </p>
+
+                            <p>
+                                <strong>Year Level:</strong>
+                                <span id="studentYear">Loading...</span>
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <p id="dashboardMessage" class="text-red-600 mt-6"></p>
+
+        </main>
+    </div>
+
+    <script>
+        // LOAD STUDENT PROFILE
+        async function loadStudentProfile() {
+            const message = document.getElementById('dashboardMessage');
+
+            try {
+                const response = await fetch('/api/student-auth/session');
+
+                if (response.status === 401) {
+                    window.location.href = '/student-login.html';
+                    return;
+                }
+
+                const data = await response.json();
+
+                if (!response.ok || !data.student) {
+                    throw new Error(data.message || 'Unable to load student profile.');
+                }
+
+                const student = data.student;
+                const fullName = `${student.first_name} ${student.last_name}`;
+
+                document.getElementById('studentName').textContent = fullName;
+                document.getElementById('studentAccountName').textContent = fullName;
+
+                document.getElementById('studentId').textContent =
+                    student.student_id || 'Not available';
+
+                document.getElementById('studentEmail').textContent =
+                    student.email || 'Not available';
+
+                document.getElementById('studentCourse').textContent =
+                    student.course || 'Not available';
+
+                document.getElementById('studentYear').textContent =
+                    student.year_level || 'Not available';
+
+            } catch (error) {
+                message.textContent = error.message;
+            }
+        }
+
+
+        // FORMAT APPOINTMENT STATUS
+        function getStatusClass(status) {
+            switch (String(status || '').toLowerCase()) {
+                case 'approved':
+                    return 'bg-green-100 text-green-800';
+
+                case 'pending':
+                    return 'bg-yellow-100 text-yellow-800';
+
+                case 'rejected':
+                    return 'bg-red-100 text-red-800';
+
+                case 'completed':
+                    return 'bg-blue-100 text-blue-800';
+
+                case 'cancelled':
+                    return 'bg-gray-200 text-gray-700';
+
+                default:
+                    return 'bg-gray-100 text-gray-700';
+            }
+        }
+
+
+        // LOAD STUDENT APPOINTMENT HISTORY
+        async function loadAppointmentHistory() {
+            const loading = document.getElementById('appointmentLoading');
+            const appointmentList = document.getElementById('appointmentList');
+
+            loading.textContent = 'Loading appointment history...';
+            appointmentList.replaceChildren();
+
+            try {
+                const response = await fetch('/api/appointments/student-history');
+
+                if (response.status === 401) {
+                    window.location.href = '/student-login.html';
+                    return;
+                }
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.message || 'Failed to load appointments.');
+                }
+
+                loading.textContent = '';
+
+                if (!data.appointments || data.appointments.length === 0) {
+                    loading.textContent = 'You do not have any appointments yet.';
+                    return;
+                }
+
+                data.appointments.forEach(appointment => {
+                    const card = document.createElement('div');
+
+                    card.className = 'bg-white p-5 rounded-lg shadow-sm border border-blue-100';
+
+                    const heading = document.createElement('div');
+                    heading.className = 'flex flex-wrap justify-between items-center gap-2';
+
+                    const reference = document.createElement('h4');
+                    reference.className = 'font-bold text-blue-800';
+                    reference.textContent = appointment.appointment_reference || 'Appointment';
+
+                    const status = document.createElement('span');
+                    status.className = `px-3 py-1 rounded-full text-sm font-semibold ${getStatusClass(appointment.status)}`;
+                    status.textContent = appointment.status || 'Unknown';
+
+                    heading.append(reference, status);
+
+                    const details = document.createElement('div');
+                    details.className = 'grid grid-cols-1 md:grid-cols-2 gap-3 mt-4 text-sm text-gray-700';
+
+                    const fields = [
+                        ['Date', appointment.appointment_date],
+                        ['Time', appointment.appointment_time],
+                        ['Reason', appointment.reason],
+                        ['Queue Number', appointment.queue_number ?? 'Not assigned'],
+                        ['Queue Status', appointment.queue_status || 'Not in queue']
+                    ];
+
+                    fields.forEach(([label, value]) => {
+                        const paragraph = document.createElement('p');
+                        const strong = document.createElement('strong');
+                        strong.textContent = `${label}: `;
+                        paragraph.append(strong, document.createTextNode(String(value ?? 'Not available')));
+                        details.appendChild(paragraph);
+                    });
+
+                    card.append(heading, details);
+                    appointmentList.appendChild(card);
+                });
+
+            } catch (error) {
+                loading.textContent = error.message;
+            }
+        }
+
+
+        // LOAD STUDENT QUEUE INFORMATION
+        async function loadStudentQueue() {
+            const loading = document.getElementById('queueLoading');
+            const queueList = document.getElementById('queueList');
+
+            loading.textContent = 'Loading queue information...';
+            queueList.replaceChildren();
+
+            try {
+                const response = await fetch('/api/queue/student');
+
+                if (response.status === 401) {
+                    window.location.href = '/student-login.html';
+                    return;
+                }
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.message || 'Failed to load queue information.');
+                }
+
+                loading.textContent = '';
+
+                if (!data.queue || data.queue.length === 0) {
+                    loading.textContent = 'You are not currently in the patient queue.';
+                    return;
+                }
+
+                data.queue.forEach(entry => {
+                    const card = document.createElement('div');
+                    card.className = 'bg-white p-5 rounded-lg shadow-sm border border-blue-100';
+
+                    const heading = document.createElement('div');
+                    heading.className = 'flex flex-wrap justify-between items-center gap-2';
+
+                    const queueNumber = document.createElement('h4');
+                    queueNumber.className = 'font-bold text-xl text-blue-800';
+                    queueNumber.textContent = `Queue Number: ${entry.queue_number}`;
+
+                    const status = document.createElement('span');
+                    status.className = `px-3 py-1 rounded-full text-sm font-semibold ${getStatusClass(entry.status)}`;
+                    status.textContent = entry.status || 'Unknown';
+
+                    heading.append(queueNumber, status);
+
+                    const details = document.createElement('div');
+                    details.className = 'grid grid-cols-1 md:grid-cols-2 gap-3 mt-4 text-sm text-gray-700';
+
+                    const fields = [
+                        ['Queue Type', entry.queue_type || 'Not available'],
+                        ['Queue Position', entry.position ?? 'Not applicable'],
+                        ['Date Added', entry.created_at || 'Not available']
+                    ];
+
+                    fields.forEach(([label, value]) => {
+                        const paragraph = document.createElement('p');
+                        const strong = document.createElement('strong');
+
+                        strong.textContent = `${label}: `;
+                        paragraph.append(
+                            strong,
+                            document.createTextNode(String(value))
+                        );
+
+                        details.appendChild(paragraph);
+                    });
+
+                    card.appendChild(heading);
+                    card.appendChild(details);
+                    queueList.appendChild(card);
+                });
+
+            } catch (error) {
+                loading.textContent = error.message;
+            }
+        }
+
+
+        // STUDENT LOGOUT
+        document.getElementById('logoutButton').addEventListener('click', async () => {
+            try {
+                const response = await fetch('/api/student-auth/logout', {
+                    method: 'POST'
+                });
+
+                if (response.ok) {
+                    window.location.href = '/student-login.html';
+                } else {
+                    document.getElementById('dashboardMessage').textContent =
+                        'Unable to log out. Please try again.';
+                }
+
+            } catch (error) {
+                document.getElementById('dashboardMessage').textContent =
+                    'A connection error occurred while logging out.';
+            }
+        });
+
+
+        // REFRESH BUTTONS
+        document.getElementById('refreshAppointments').addEventListener(
+            'click',
+            loadAppointmentHistory
+        );
+
+        document.getElementById('refreshQueue').addEventListener(
+            'click',
+            loadStudentQueue
+        );
+
+
+        // INITIAL LOAD
+        loadStudentProfile();
+        loadAppointmentHistory();
+        loadStudentQueue();
+    </script>
+
+</body>
+</html>

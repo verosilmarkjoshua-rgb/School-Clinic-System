@@ -12,80 +12,81 @@
 <body class="bg-slate-50 min-h-screen">
 
     <!-- HEADER -->
-    
-<header class="bg-blue-700 text-white p-5 shadow flex justify-between items-center">
-
-    <div class="flex items-center gap-3">
-        <img src="/images/logo.png" alt="" aria-hidden="true" class="h-24 w-24 object-contain">
-        <div>
-            <h1 class="text-4xl font-bold text-amber-300">
-                MediQueue
-            </h1>
-
-            <p class="text-sm text-blue-100">
-                Appointment and Patient Queue Management
-            </p>
+    <header class="bg-blue-700 text-white p-5 shadow flex justify-between items-center">
+        <div class="flex items-center gap-3">
+            <img src="/images/logo.png" alt="" aria-hidden="true" class="h-24 w-24 object-contain">
+            <div>
+                <h1 class="text-4xl font-bold text-amber-300">MediQueue</h1>
+                <p class="text-sm text-blue-100">
+                    Appointment and Patient Queue Management
+                </p>
+            </div>
         </div>
-    </div>
 
-    <div class="flex items-center gap-4">
-        <div class="flex items-center gap-2 text-blue-50">
-            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M20 21a8 8 0 0 0-16 0"></path>
-                <circle cx="12" cy="8" r="4"></circle>
-            </svg>
-            <span id="staffAccountName" class="font-semibold">Loading account...</span>
+        <div class="flex items-center gap-4">
+            <div class="flex items-center gap-2 text-blue-50">
+                <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.8"
+                    stroke-linecap="round" stroke-linejoin="round"
+                    aria-hidden="true">
+                    <path d="M20 21a8 8 0 0 0-16 0"></path>
+                    <circle cx="12" cy="8" r="4"></circle>
+                </svg>
+                <span id="staffAccountName" class="font-semibold">
+                    Loading account...
+                </span>
+            </div>
+
+            <button id="logoutButton"
+                class="bg-slate-100 text-blue-900 px-5 py-2 rounded-lg font-semibold hover:bg-slate-200">
+                Logout
+            </button>
         </div>
-        <button
-            id="logoutButton"
-            class="bg-slate-100 text-blue-900 px-5 py-2 rounded-lg font-semibold hover:bg-slate-200"
-        >
-            Logout
-        </button>
-    </div>
-
-</header>
-
+    </header>
 
     <div class="flex min-h-screen">
 
         <!-- SIDEBAR -->
-       
-<aside class="bg-blue-900 w-64 p-5 border-r border-blue-800 shadow-sm">
-    <h2 class="text-xl font-bold text-blue-50 mb-5">
-        Navigation
-    </h2>
+        <aside class="bg-blue-900 w-64 p-5 border-r border-blue-800 shadow-sm">
+            <h2 class="text-xl font-bold text-blue-50 mb-5">
+                Navigation
+            </h2>
 
-    <nav class="space-y-3">
-        <a href="/" data-nav-link class="block bg-blue-100 text-blue-700 p-3 rounded-lg font-semibold">
-            Dashboard
-        </a>
+            <nav class="space-y-3">
+                <a href="/index.html" data-nav-link
+                    class="block bg-blue-100 text-blue-700 p-3 rounded-lg font-semibold">
+                    Dashboard
+                </a>
 
-        <a href="/appointments.html" data-nav-link class="block text-gray-600 p-3 hover:bg-gray-100 rounded-lg">
-            Appointments
-        </a>
+                <a href="/appointments.html" data-nav-link
+                    class="block text-gray-600 p-3 hover:bg-gray-100 rounded-lg">
+                    Appointments
+                </a>
 
-        <a href="/queue.html" data-nav-link class="block text-gray-600 p-3 hover:bg-gray-100 rounded-lg">
-            Patient Queue
-        </a>
+                <a href="/queue.html" data-nav-link
+                    class="block text-gray-600 p-3 hover:bg-gray-100 rounded-lg">
+                    Patient Queue
+                </a>
 
-        <a href="/consultations.html" data-nav-link class="block text-gray-600 p-3 hover:bg-gray-100 rounded-lg">
-            Consultation Notes
-        </a>
+                <a href="/consultations.html" data-nav-link
+                    class="block text-gray-600 p-3 hover:bg-gray-100 rounded-lg">
+                    Consultation Notes
+                </a>
 
-        <a href="/medicines.html" data-nav-link class="block text-gray-600 p-3 hover:bg-gray-100 rounded-lg">
-            Medicine Dispensing
-        </a>
+                <a href="/medicines.html" data-nav-link
+                    class="block text-gray-600 p-3 hover:bg-gray-100 rounded-lg">
+                    Medicine Dispensing
+                </a>
 
-        <a href="/statistics.html" data-nav-link class="block text-gray-600 p-3 hover:bg-gray-100 rounded-lg">
-            Monthly Statistics
-        </a>
-    </nav>
-</aside>
-
+                <a href="/statistics.html" data-nav-link
+                    class="block text-gray-600 p-3 hover:bg-gray-100 rounded-lg">
+                    Monthly Statistics
+                </a>
+            </nav>
+        </aside>
 
         <!-- MAIN CONTENT -->
-        <main class="flex-1 p-8">
+        <main class="flex-1 p-8 min-w-0">
 
             <h2 class="text-3xl font-bold text-gray-800">
                 Dashboard Overview
@@ -100,137 +101,273 @@
 
                 <div class="bg-blue-50 p-6 rounded-xl shadow">
                     <p class="text-gray-500">Total Appointments</p>
-                   <h3 id="totalAppointments" class="text-3xl font-bold text-blue-700 mt-2">0</h3>
+                    <h3 id="totalAppointments"
+                        class="text-3xl font-bold text-blue-700 mt-2">0</h3>
                 </div>
 
                 <div class="bg-blue-50 p-6 rounded-xl shadow">
                     <p class="text-gray-500">Patients in Queue</p>
-                    <h3 id="patientsInQueue" class="text-3xl font-bold text-orange-700 mt-2">0</h3>
+                    <h3 id="patientsInQueue"
+                        class="text-3xl font-bold text-orange-700 mt-2">0</h3>
                 </div>
 
                 <div class="bg-blue-50 p-6 rounded-xl shadow">
                     <p class="text-gray-500">Completed Visits</p>
-                   <h3 id="completedVisits" class="text-3xl font-bold text-green-700 mt-2">0</h3>
+                    <h3 id="completedVisits"
+                        class="text-3xl font-bold text-green-700 mt-2">0</h3>
                 </div>
 
             </div>
 
+            <!-- SIMPLE MONTHLY APPOINTMENT CALENDAR -->
+            <section class="mt-10 bg-white rounded-xl shadow p-6">
+
+                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
+
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-800">
+                            Appointment Calendar
+                        </h2>
+
+                        <p class="text-gray-500 text-sm mt-1">
+                            View and manage clinic appointments by date.
+                        </p>
+                    </div>
+
+                    <!-- CALENDAR CONTROLS -->
+                    <div class="flex flex-wrap items-center gap-2">
+
+                        <button id="calendarPrevious"
+                            type="button"
+                            class="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 font-semibold hover:bg-gray-100 transition">
+                            Previous
+                        </button>
+
+                        <button id="calendarToday"
+                            type="button"
+                            class="px-4 py-2 rounded-lg bg-blue-700 text-white font-semibold hover:bg-blue-800 transition">
+                            Today
+                        </button>
+
+                        <button id="calendarNext"
+                            type="button"
+                            class="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 font-semibold hover:bg-gray-100 transition">
+                            Next
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <!-- MONTH AND DOCTOR FILTER -->
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-5">
+
+                    <h3 id="calendarMonthYear"
+                        class="text-xl font-bold text-blue-800">
+                        Loading calendar...
+                    </h3>
+
+                    <div class="flex items-center gap-2">
+                        <label for="calendarDoctorFilter"
+                            class="text-sm font-semibold text-gray-600">
+                            Doctor:
+                        </label>
+
+                        <select id="calendarDoctorFilter"
+                            class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="">All Doctors</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <!-- CALENDAR LEGEND -->
+                <div class="flex flex-wrap gap-4 text-sm text-gray-600 mb-4">
+
+                    <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-blue-600"></span>
+                        <span>Has appointments</span>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                        <span>Selected date</span>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-green-500"></span>
+                        <span>Today</span>
+                    </div>
+
+                </div>
+
+                <!-- CALENDAR GRID -->
+                <div class="border border-gray-200 rounded-xl overflow-hidden">
+
+                    <div class="grid grid-cols-7 bg-blue-50 border-b border-gray-200">
+
+                        <div class="text-center font-semibold text-gray-600 py-3 text-sm">Sun</div>
+                        <div class="text-center font-semibold text-gray-600 py-3 text-sm">Mon</div>
+                        <div class="text-center font-semibold text-gray-600 py-3 text-sm">Tue</div>
+                        <div class="text-center font-semibold text-gray-600 py-3 text-sm">Wed</div>
+                        <div class="text-center font-semibold text-gray-600 py-3 text-sm">Thu</div>
+                        <div class="text-center font-semibold text-gray-600 py-3 text-sm">Fri</div>
+                        <div class="text-center font-semibold text-gray-600 py-3 text-sm">Sat</div>
+
+                    </div>
+
+                    <div id="calendarDays"
+                        class="grid grid-cols-7">
+                        <div class="col-span-7 text-center py-10 text-gray-400">
+                            Loading calendar...
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- SELECTED DATE APPOINTMENTS -->
+                <div class="mt-8">
+
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800">
+                                Appointments for
+                            </h3>
+
+                            <p id="selectedCalendarDate"
+                                class="text-sm text-blue-700 font-semibold mt-1">
+                                Select a date
+                            </p>
+                        </div>
+
+                        <span id="selectedDateAppointmentCount"
+                            class="text-sm text-gray-500">
+                            0 appointments
+                        </span>
+
+                    </div>
+
+                    <div id="calendarAppointmentList"
+                        class="space-y-3">
+
+                        <div class="bg-gray-50 border border-gray-200 rounded-lg p-6 text-center text-gray-500">
+                            Select a date to view appointments.
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div id="calendarError"
+                    class="hidden mt-4 bg-red-50 border border-red-200 text-red-700 rounded-lg p-4 text-sm"
+                    role="alert">
+                </div>
+
+            </section>
+
             <!-- QUICK ACCESS -->
-           
-<section class="mt-10">
-    <h2 class="text-2xl font-bold text-gray-800 mb-5">
-        Clinic Management
-    </h2>
+            <section class="mt-10">
+                <h2 class="text-2xl font-bold text-gray-800 mb-5">
+                    Clinic Management
+                </h2>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 
-        <a href="/appointments.html"
-            class="block bg-blue-50 p-6 rounded-xl shadow hover:shadow-lg hover:bg-blue-100 transition">
-            <h3 class="font-bold text-xl">Appointment Booking</h3>
-            <p class="text-gray-500 mt-2">
-                Manage student clinic appointments.
-            </p>
-        </a>
+                    <a href="/appointments.html"
+                        class="block bg-blue-50 p-6 rounded-xl shadow hover:shadow-lg hover:bg-blue-100 transition">
+                        <h3 class="font-bold text-xl">Appointment Booking</h3>
+                        <p class="text-gray-500 mt-2">
+                            Manage student clinic appointments.
+                        </p>
+                    </a>
 
-        <a href="/queue.html"
-            class="block bg-blue-50 p-6 rounded-xl shadow hover:shadow-lg hover:bg-blue-100 transition">
-            <h3 class="font-bold text-xl">Patient Queue</h3>
-            <p class="text-gray-500 mt-2">
-                Monitor walk-in patients and their queue status.
-            </p>
-        </a>
+                    <a href="/queue.html"
+                        class="block bg-blue-50 p-6 rounded-xl shadow hover:shadow-lg hover:bg-blue-100 transition">
+                        <h3 class="font-bold text-xl">Patient Queue</h3>
+                        <p class="text-gray-500 mt-2">
+                            Monitor walk-in patients and their queue status.
+                        </p>
+                    </a>
 
-        <a href="/consultations.html"
-            class="block bg-blue-50 p-6 rounded-xl shadow hover:shadow-lg hover:bg-blue-100 transition">
-            <h3 class="font-bold text-xl">Consultation Records</h3>
-            <p class="text-gray-500 mt-2">
-                Manage student consultation notes.
-            </p>
-        </a>
+                    <a href="/consultations.html"
+                        class="block bg-blue-50 p-6 rounded-xl shadow hover:shadow-lg hover:bg-blue-100 transition">
+                        <h3 class="font-bold text-xl">Consultation Records</h3>
+                        <p class="text-gray-500 mt-2">
+                            Manage student consultation notes.
+                        </p>
+                    </a>
 
-        <a href="/medicines.html"
-            class="block bg-blue-50 p-6 rounded-xl shadow hover:shadow-lg hover:bg-blue-100 transition">
-            <h3 class="font-bold text-xl">Medicine Dispensing</h3>
-            <p class="text-gray-500 mt-2">
-                View and record dispensed medicines.
-            </p>
-        </a>
+                    <a href="/medicines.html"
+                        class="block bg-blue-50 p-6 rounded-xl shadow hover:shadow-lg hover:bg-blue-100 transition">
+                        <h3 class="font-bold text-xl">Medicine Dispensing</h3>
+                        <p class="text-gray-500 mt-2">
+                            View and record dispensed medicines.
+                        </p>
+                    </a>
 
-    </div>
-</section>
-
+                </div>
+            </section>
 
         </main>
     </div>
 
-</body>
+    <script src="/navigation.js"></script>
+    <script src="/calendar.js"></script>
 
+    <script>
+        async function loadAppointmentCount() {
+            try {
+                const response = await fetch('/api/appointments');
+                const data = await response.json();
 
-<script src="/navigation.js"></script>
-<script>
-    async function loadAppointmentCount() {
-        try {
-            const response = await fetch('/api/appointments');
-            const data = await response.json();
-
-            if (response.ok) {
-                document.getElementById('totalAppointments').textContent =
-                    data.appointments.length;
+                if (response.ok) {
+                    document.getElementById('totalAppointments').textContent =
+                        data.appointments.length;
+                }
+            } catch (error) {
+                console.error('Failed to load appointments:', error);
             }
-
-        } catch (error) {
-            console.error('Failed to load appointments:', error);
-        }
-    }
-
-    loadAppointmentCount();
-
-
-async function loadQueueCount() {
-    try {
-        const response = await fetch('/api/queue');
-        const data = await response.json();
-
-        if (response.ok) {
-            const waitingPatients = data.queue.filter(
-                patient => patient.status === 'waiting'
-            );
-
-            document.getElementById('patientsInQueue').textContent =
-                waitingPatients.length;
         }
 
-    } catch (error) {
-        console.error('Failed to load patient queue:', error);
-    }
-}
+        loadAppointmentCount();
 
-loadQueueCount();
+        async function loadQueueCount() {
+            try {
+                const response = await fetch('/api/queue');
+                const data = await response.json();
 
+                if (response.ok) {
+                    const waitingPatients = data.queue.filter(
+                        patient => patient.status === 'waiting'
+                    );
 
-
-async function loadCompletedVisits() {
-    try {
-        const response = await fetch('/api/statistics/monthly');
-        const data = await response.json();
-
-        if (response.ok) {
-            document.getElementById('completedVisits').textContent =
-                data.statistics.total_visits;
+                    document.getElementById('patientsInQueue').textContent =
+                        waitingPatients.length;
+                }
+            } catch (error) {
+                console.error('Failed to load patient queue:', error);
+            }
         }
 
-    } catch (error) {
-        console.error('Failed to load completed visits:', error);
-    }
-}
+        loadQueueCount();
 
-loadCompletedVisits();
+        async function loadCompletedVisits() {
+            try {
+                const response = await fetch('/api/statistics/monthly');
+                const data = await response.json();
 
+                if (response.ok) {
+                    document.getElementById('completedVisits').textContent =
+                        data.statistics.total_visits;
+                }
+            } catch (error) {
+                console.error('Failed to load completed visits:', error);
+            }
+        }
 
+        loadCompletedVisits();
+    </script>
 
-</script>
-
-
-
-
+</body>
 </html>

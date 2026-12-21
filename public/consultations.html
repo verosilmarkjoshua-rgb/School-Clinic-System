@@ -11,25 +11,33 @@
 
 <body class="bg-slate-50 min-h-screen">
 
+    <!-- HEADER -->
     <header class="bg-blue-700 text-white p-5 shadow flex justify-between items-center">
         <div class="flex items-center gap-3">
-            <img src="/images/logo.png" alt="" aria-hidden="true" class="h-24 w-24 object-contain">
+            <img src="/images/logo.png" alt="" aria-hidden="true"
+                class="h-24 w-24 object-contain">
+
             <div>
                 <h1 class="text-4xl font-bold text-amber-300">MediQueue</h1>
-                <p class="text-sm text-blue-100">Appointment and Patient Queue Management</p>
+                <p class="text-sm text-blue-100">
+                    Appointment and Patient Queue Management
+                </p>
             </div>
         </div>
 
         <div class="flex items-center gap-4">
             <div class="flex items-center gap-2 text-blue-50">
-                <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="1.8"
-                    stroke-linecap="round" stroke-linejoin="round"
-                    aria-hidden="true">
+                <svg class="h-6 w-6" viewBox="0 0 24 24"
+                    fill="none" stroke="currentColor"
+                    stroke-width="1.8" stroke-linecap="round"
+                    stroke-linejoin="round" aria-hidden="true">
                     <path d="M20 21a8 8 0 0 0-16 0"></path>
                     <circle cx="12" cy="8" r="4"></circle>
                 </svg>
-                <span id="staffAccountName" class="font-semibold">Loading account...</span>
+
+                <span id="staffAccountName" class="font-semibold">
+                    Loading account...
+                </span>
             </div>
 
             <button id="logoutButton"
@@ -41,30 +49,50 @@
 
     <div class="flex min-h-screen">
 
+        <!-- SIDEBAR -->
         <aside class="bg-blue-900 w-64 p-5 border-r border-blue-800 shadow-sm">
-            <h2 class="text-xl font-bold text-blue-50 mb-5">Navigation</h2>
 
-            <nav class="space-y-3">
-                <a href="/" data-nav-link class="block text-gray-600 p-3 hover:bg-gray-100 rounded-lg">Dashboard</a>
-                <a href="/appointments.html" data-nav-link class="block text-gray-600 p-3 hover:bg-gray-100 rounded-lg">Appointments</a>
-                <a href="/queue.html" data-nav-link class="block text-gray-600 p-3 hover:bg-gray-100 rounded-lg">Patient Queue</a>
-                <a href="/consultations.html" data-nav-link class="block text-gray-600 p-3 hover:bg-gray-100 rounded-lg">Consultation Notes</a>
-                <a href="/medicines.html" data-nav-link class="block text-gray-600 p-3 hover:bg-gray-100 rounded-lg">Medicine Dispensing</a>
-                <a href="/statistics.html" data-nav-link class="block text-gray-600 p-3 hover:bg-gray-100 rounded-lg">Monthly Statistics</a>
-            </nav>
-        </aside>
-
-        <main class="flex-1 p-8">
-
-            <h2 class="text-3xl font-bold text-gray-800 mb-6">
-                Consultation Notes Management
+            <h2 class="text-xl font-bold text-blue-50 mb-5">
+                Navigation
             </h2>
 
-            <!-- PHYSICIAN-ONLY CONSULTATION FORM -->
+            <nav class="space-y-3">
+                <a href="/index.html" data-nav-link>Dashboard</a>
+                <a href="/appointments.html" data-nav-link>Appointments</a>
+                <a href="/queue.html" data-nav-link>Patient Queue</a>
+                <a href="/consultations.html" data-nav-link>Consultation Notes</a>
+                <a href="/medicines.html" data-nav-link>Medicine Dispensing</a>
+                <a href="/statistics.html" data-nav-link>Monthly Statistics</a>
+            </nav>
+
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="flex-1 p-8">
+
+            <div class="mb-6">
+                <h2 class="text-3xl font-bold text-gray-800">
+                    Consultation Notes Management
+                </h2>
+
+                <p class="text-gray-500 mt-2">
+                    View and manage patient consultation records.
+                </p>
+            </div>
+
+            <!-- ROLE INFORMATION -->
+            <div id="roleInformation"
+                class="hidden mb-6 p-4 rounded-lg">
+
+                <p id="roleInformationText" class="text-sm"></p>
+
+            </div>
+
+            <!-- DOCTOR-ONLY CONSULTATION FORM -->
             <section id="consultationFormSection"
                 class="hidden bg-blue-50 rounded-lg shadow p-6 mt-5">
 
-                <h2 class="text-2xl font-bold mb-4">
+                <h2 class="text-2xl font-bold mb-4 text-gray-800">
                     Record Consultation Notes
                 </h2>
 
@@ -107,26 +135,47 @@
                     </div>
 
                     <button type="submit"
-                        class="bg-blue-700 text-white px-5 py-2 rounded hover:bg-blue-800">
+                        class="bg-blue-700 text-white px-5 py-2 rounded-lg font-semibold hover:bg-blue-800 transition">
                         Save Consultation
                     </button>
 
                 </form>
             </section>
 
-            <!-- NURSE AND PHYSICIAN CAN VIEW RECORDS -->
+            <!-- READ-ONLY MESSAGE -->
+            <div id="viewOnlyMessage"
+                class="hidden text-sm text-blue-800 bg-blue-100 p-4 rounded-lg mb-5">
+
+                You have view-only access to consultation records.
+                Only the Doctor can create or manage consultation notes.
+
+            </div>
+
+            <!-- CONSULTATION RECORDS -->
             <section class="bg-blue-50 rounded-lg shadow p-6 mt-6">
 
-                <h2 class="text-2xl font-bold mb-4">
-                    Consultation Records
-                </h2>
+                <div class="flex justify-between items-center mb-4 flex-wrap gap-3">
 
-                <p id="viewOnlyMessage"
-                    class="hidden text-sm text-blue-800 bg-blue-100 p-3 rounded mb-4">
-                    You are viewing consultation records in read-only mode.
-                </p>
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-800">
+                            Consultation Records
+                        </h2>
+
+                        <p class="text-sm text-gray-500 mt-1">
+                            Patient consultation history
+                        </p>
+                    </div>
+
+                    <button id="refreshConsultations"
+                        type="button"
+                        class="bg-blue-700 text-white px-4 py-2 rounded-lg hover:bg-blue-800 transition">
+                        Refresh Records
+                    </button>
+
+                </div>
 
                 <div class="overflow-x-auto">
+
                     <table class="w-full text-left border-collapse">
 
                         <thead>
@@ -139,162 +188,416 @@
                         </thead>
 
                         <tbody id="consultationTable">
+
                             <tr>
-                                <td colspan="4" class="p-4 text-center">
+                                <td colspan="4"
+                                    class="p-4 text-center text-gray-500">
                                     Loading consultation records...
                                 </td>
                             </tr>
+
                         </tbody>
 
                     </table>
+
                 </div>
+
             </section>
 
         </main>
+
     </div>
 
-<script src="/navigation.js"></script>
+    <!-- NAVIGATION -->
+    <script src="/navigation.js"></script>
 
-<script>
+    <script>
 
-// GET LOGGED-IN STAFF ROLE
-async function loadStaffRole() {
-    try {
-        const response = await fetch('/api/staff/session');
+        let currentStaffRole = '';
 
-        if (!response.ok) {
-            window.location.href = '/login.html';
-            return;
+        const consultationFormSection =
+            document.getElementById('consultationFormSection');
+
+        const viewOnlyMessage =
+            document.getElementById('viewOnlyMessage');
+
+        const roleInformation =
+            document.getElementById('roleInformation');
+
+        const roleInformationText =
+            document.getElementById('roleInformationText');
+
+
+        // VERIFY STAFF ROLE
+        async function loadStaffRole() {
+
+            try {
+
+                const response = await fetch('/api/staff/session', {
+                    credentials: 'same-origin'
+                });
+
+                if (!response.ok) {
+                    window.location.replace('/login.html');
+                    return false;
+                }
+
+                const data = await response.json();
+
+                const staff = data.staff || data;
+
+                currentStaffRole = String(staff.role || '')
+                    .trim()
+                    .toLowerCase();
+
+                // SUPPORT OLD ROLE NAME
+                if (currentStaffRole === 'physician') {
+                    currentStaffRole = 'doctor';
+                }
+
+                const allowedRoles = [
+                    'nurse',
+                    'doctor',
+                    'pharmacist'
+                ];
+
+                if (!allowedRoles.includes(currentStaffRole)) {
+
+                    alert('Unauthorized account role.');
+
+                    window.location.replace('/login.html');
+
+                    return false;
+                }
+
+                // DOCTOR PERMISSIONS
+                if (currentStaffRole === 'doctor') {
+
+                    consultationFormSection.classList.remove('hidden');
+
+                    roleInformation.classList.remove('hidden');
+                    roleInformation.classList.add(
+                        'bg-green-100',
+                        'text-green-800'
+                    );
+
+                    roleInformationText.textContent =
+                        'Doctor Access: You can create and manage patient consultation records.';
+
+                }
+
+                // NURSE PERMISSIONS
+                else if (currentStaffRole === 'nurse') {
+
+                    viewOnlyMessage.classList.remove('hidden');
+
+                    roleInformation.classList.remove('hidden');
+                    roleInformation.classList.add(
+                        'bg-blue-100',
+                        'text-blue-800'
+                    );
+
+                    roleInformationText.textContent =
+                        'Nurse Access: You can view consultation records but cannot create or edit them.';
+
+                }
+
+                // PHARMACIST PERMISSIONS
+                else if (currentStaffRole === 'pharmacist') {
+
+                    viewOnlyMessage.classList.remove('hidden');
+
+                    roleInformation.classList.remove('hidden');
+                    roleInformation.classList.add(
+                        'bg-purple-100',
+                        'text-purple-800'
+                    );
+
+                    roleInformationText.textContent =
+                        'Pharmacist Access: You can view consultation records to verify prescribed medicines. Dispensing is managed in the Medicine Dispensing section.';
+
+                }
+
+                return true;
+
+            } catch (error) {
+
+                console.error(
+                    'Error checking staff role:',
+                    error
+                );
+
+                alert('Unable to verify staff account.');
+
+                return false;
+            }
+
         }
 
-        const data = await response.json();
 
-        const staff = data.staff || data;
+        // LOAD CONSULTATION RECORDS
+        async function loadConsultations() {
 
-        if (staff.role === 'doctor') {
-            document.getElementById('consultationFormSection')
-                .classList.remove('hidden');
-        } else if (staff.role === 'nurse') {
-            document.getElementById('viewOnlyMessage')
-                .classList.remove('hidden');
-        } else {
-            alert('Unauthorized account role.');
-            window.location.href = '/login.html';
-            return;
-        }
+            const table =
+                document.getElementById('consultationTable');
 
-    } catch (error) {
-        console.error('Error checking staff role:', error);
-        alert('Unable to verify staff account.');
-    }
-}
-
-
-// LOAD CONSULTATION RECORDS
-async function loadConsultations() {
-    try {
-        const response = await fetch('/api/consultations');
-        const data = await response.json();
-
-        if (!response.ok) {
-            alert(data.message || 'Unable to load consultation records.');
-            return;
-        }
-
-        const table = document.getElementById('consultationTable');
-        table.innerHTML = '';
-
-        if (!data.notes || data.notes.length === 0) {
             table.innerHTML = `
                 <tr>
                     <td colspan="4" class="p-4 text-center text-gray-500">
-                        No consultation records found.
+                        Loading consultation records...
                     </td>
                 </tr>
             `;
-            return;
-        }
 
-        data.notes.forEach(note => {
-            const row = document.createElement('tr');
-            row.className = 'border-b';
+            try {
 
-            const values = [
-                `${note.student_first_name} ${note.student_last_name}`,
-                `${note.staff_first_name} ${note.staff_last_name}`,
-                note.notes,
-                note.created_at
-            ];
+                const response = await fetch('/api/consultations', {
+                    credentials: 'same-origin'
+                });
 
-            values.forEach(value => {
-                const cell = document.createElement('td');
-                cell.className = 'p-3';
-                cell.textContent = value || '';
-                row.appendChild(cell);
-            });
+                const data = await response.json();
 
-            table.appendChild(row);
-        });
+                if (!response.ok) {
 
-    } catch (error) {
-        console.error('Error loading consultations:', error);
-        alert('Unable to load consultation records.');
-    }
-}
+                    table.innerHTML = `
+                        <tr>
+                            <td colspan="4" class="p-4 text-center text-red-600">
+                                ${escapeHTML(data.message || 'Unable to load consultation records.')}
+                            </td>
+                        </tr>
+                    `;
 
+                    return;
+                }
 
-// SAVE CONSULTATION NOTES
-document.getElementById('consultationForm')
-    .addEventListener('submit', async (event) => {
+                table.innerHTML = '';
 
-        event.preventDefault();
+                if (!data.notes || data.notes.length === 0) {
 
-        const student_id = document.getElementById('studentId').value.trim();
-        const appointmentValue = document.getElementById('appointmentId').value;
-        const notes = document.getElementById('notes').value.trim();
+                    table.innerHTML = `
+                        <tr>
+                            <td colspan="4" class="p-4 text-center text-gray-500">
+                                No consultation records found.
+                            </td>
+                        </tr>
+                    `;
 
-        const appointment_id = appointmentValue
-            ? Number(appointmentValue)
-            : null;
+                    return;
+                }
 
-        try {
-            const response = await fetch('/api/consultations', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    student_id,
-                    appointment_id,
-                    notes
-                })
-            });
+                // DISPLAY CONSULTATION RECORDS
+                data.notes.forEach(note => {
 
-            const data = await response.json();
+                    const row = document.createElement('tr');
 
-            alert(data.message || 'Request completed.');
+                    row.className =
+                        'border-b border-slate-200 hover:bg-blue-100 transition';
 
-            if (response.ok) {
-                document.getElementById('consultationForm').reset();
-                loadConsultations();
+                    const studentName = [
+                        note.student_first_name || '',
+                        note.student_last_name || ''
+                    ].filter(Boolean).join(' ');
+
+                    const staffName = [
+                        note.staff_first_name || '',
+                        note.staff_last_name || ''
+                    ].filter(Boolean).join(' ');
+
+                    const values = [
+                        studentName || 'Unknown Student',
+                        staffName || 'Unknown Staff',
+                        note.notes || '',
+                        note.created_at || ''
+                    ];
+
+                    values.forEach(value => {
+
+                        const cell = document.createElement('td');
+
+                        cell.className =
+                            'p-3 text-gray-700 align-top';
+
+                        cell.textContent = value;
+
+                        row.appendChild(cell);
+
+                    });
+
+                    table.appendChild(row);
+
+                });
+
+            } catch (error) {
+
+                console.error(
+                    'Error loading consultations:',
+                    error
+                );
+
+                table.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="p-4 text-center text-red-600">
+                            Unable to load consultation records.
+                        </td>
+                    </tr>
+                `;
+
             }
 
-        } catch (error) {
-            console.error('Error saving consultation:', error);
-            alert('Unable to save consultation notes.');
         }
-    });
 
 
-// INITIALIZE PAGE
-async function initializePage() {
-    await loadStaffRole();
-    await loadConsultations();
-}
+        // HTML ESCAPE
+        function escapeHTML(value) {
 
-initializePage();
+            return String(value).replace(/[&<>"']/g, character => {
 
-</script>
+                const entities = {
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    '"': '&quot;',
+                    "'": '&#39;'
+                };
+
+                return entities[character];
+
+            });
+
+        }
+
+
+        // SAVE CONSULTATION NOTES - DOCTOR ONLY
+        document.getElementById('consultationForm')
+            .addEventListener('submit', async (event) => {
+
+                event.preventDefault();
+
+                if (currentStaffRole !== 'doctor') {
+
+                    alert(
+                        'Only the Doctor can create consultation notes.'
+                    );
+
+                    return;
+                }
+
+                const student_id =
+                    document.getElementById('studentId')
+                        .value.trim();
+
+                const appointmentValue =
+                    document.getElementById('appointmentId').value;
+
+                const notes =
+                    document.getElementById('notes')
+                        .value.trim();
+
+                if (!student_id || !notes) {
+
+                    alert(
+                        'Please complete all required fields.'
+                    );
+
+                    return;
+                }
+
+                const appointment_id = appointmentValue
+                    ? Number(appointmentValue)
+                    : null;
+
+                const submitButton =
+                    event.submitter ||
+                    document.querySelector(
+                        '#consultationForm button[type="submit"]'
+                    );
+
+                submitButton.disabled = true;
+                submitButton.textContent = 'Saving...';
+
+                try {
+
+                    const response = await fetch('/api/consultations', {
+
+                        method: 'POST',
+
+                        credentials: 'same-origin',
+
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+
+                        body: JSON.stringify({
+                            student_id,
+                            appointment_id,
+                            notes
+                        })
+
+                    });
+
+                    const data = await response.json();
+
+                    alert(
+                        data.message ||
+                        (
+                            response.ok
+                                ? 'Consultation saved successfully.'
+                                : 'Unable to save consultation.'
+                        )
+                    );
+
+                    if (response.ok) {
+
+                        document.getElementById(
+                            'consultationForm'
+                        ).reset();
+
+                        await loadConsultations();
+
+                    }
+
+                } catch (error) {
+
+                    console.error(
+                        'Error saving consultation:',
+                        error
+                    );
+
+                    alert(
+                        'Unable to save consultation notes.'
+                    );
+
+                } finally {
+
+                    submitButton.disabled = false;
+                    submitButton.textContent = 'Save Consultation';
+
+                }
+
+            });
+
+
+        // REFRESH RECORDS
+        document.getElementById('refreshConsultations')
+            .addEventListener('click', loadConsultations);
+
+
+        // INITIALIZE PAGE
+        async function initializePage() {
+
+            const authorized = await loadStaffRole();
+
+            if (authorized) {
+
+                await loadConsultations();
+
+            }
+
+        }
+
+        initializePage();
+
+    </script>
 
 </body>
 </html>

@@ -1,0 +1,335 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>MediQueue - AI Slop vs. Engineered UI/UX</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/styles.css">
+
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+
+        .comparison-container {
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .comparison-card {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 24px;
+            border: 1px solid #dbe3ed;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
+        }
+
+        .comparison-image {
+            width: 100%;
+            height: auto;
+            display: block;
+            object-fit: contain;
+            border-radius: 10px;
+            border: 1px solid #dbe3ed;
+        }
+
+        .comparison-label {
+            display: inline-block;
+            padding: 7px 15px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .before-label {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+
+        .after-label {
+            background-color: #dcfce7;
+            color: #166534;
+        }
+
+        .comparison-list {
+            padding-left: 20px;
+            list-style-type: disc;
+        }
+
+        .comparison-list li {
+            margin-bottom: 9px;
+            line-height: 1.6;
+            color: #475569;
+        }
+
+        .purpose-card {
+            background: #ffffff;
+            border-left: 5px solid #1d4ed8;
+            border-radius: 10px;
+            padding: 22px;
+            margin-top: 25px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        @media (max-width: 768px) {
+            .comparison-container {
+                padding: 0;
+            }
+
+            .comparison-card {
+                padding: 16px;
+            }
+
+            .comparison-header {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 14px;
+            }
+        }
+    </style>
+</head>
+
+<body class="min-h-screen">
+
+    <!-- HEADER: MATCHES SYSTEM ARCHITECTURE -->
+    <header class="bg-blue-700 text-white p-5 shadow flex justify-between items-center comparison-header">
+
+        <div class="flex items-center gap-3">
+
+            <img
+                src="/images/logo.png"
+                alt=""
+                aria-hidden="true"
+                class="h-24 w-24 object-contain"
+            >
+
+            <div>
+                <h1 class="text-4xl font-bold text-amber-300">
+                    MediQueue
+                </h1>
+
+                <p class="text-sm text-blue-100">
+                    Appointment and Patient Queue Management
+                </p>
+            </div>
+
+        </div>
+
+        <div class="flex items-center gap-4">
+
+            <div class="flex items-center gap-2 text-blue-50">
+
+                <svg
+                    class="h-6 w-6"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                >
+                    <path d="M20 21a8 8 0 0 0-16 0"></path>
+                    <circle cx="12" cy="8" r="4"></circle>
+                </svg>
+
+                <span id="staffAccountName" class="font-semibold">
+                    Loading account...
+                </span>
+
+            </div>
+
+            <button
+                id="logoutButton"
+                class="bg-slate-100 text-blue-900 px-5 py-2 rounded-lg font-semibold hover:bg-slate-200"
+            >
+                Logout
+            </button>
+
+        </div>
+
+    </header>
+
+
+    <!-- PAGE LAYOUT -->
+    <div class="flex min-h-screen">
+
+        <!-- SIDEBAR: MATCHES SYSTEM ARCHITECTURE -->
+        <aside class="bg-blue-900 w-64 p-5 border-r border-blue-800 shadow-sm">
+
+            <h2 class="text-xl font-bold text-blue-50 mb-5">
+                Navigation
+            </h2>
+
+            <!-- navigation.js generates role-specific links here -->
+            <nav
+                id="clinic-navigation"
+                class="space-y-3"
+                aria-label="Main navigation"
+            ></nav>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+        <main class="flex-1 p-8 min-w-0">
+
+            <div class="comparison-container">
+
+                <!-- PAGE INTRODUCTION -->
+                <section class="mb-8">
+
+                    <p class="text-sm font-semibold text-blue-600 mb-2">
+                        UI/UX DESIGN COMPARISON
+                    </p>
+
+                    <h2 class="text-3xl font-bold mb-3 text-slate-800">
+                        AI Slop vs. Engineered UI/UX
+                    </h2>
+
+                    <p class="text-slate-600 max-w-4xl leading-relaxed">
+                        A comparison of the initial AI-generated MediQueue
+                        login interface and the improved, engineered version.
+                    </p>
+
+                </section>
+
+
+                <!-- COMPARISON IMAGE -->
+                <section class="comparison-card">
+
+                    <div class="mb-5">
+
+                        <h3 class="text-xl font-bold text-slate-800">
+                            Login Interface: Before and After
+                        </h3>
+
+                        <p class="mt-1 text-sm text-slate-500">
+                            Visual comparison of the original AI-generated
+                            design and the improved MediQueue login page.
+                        </p>
+
+                    </div>
+
+                    <img
+                        src="/images/MediQueue_%20AI%20Slop%20vs%20Engineered%20UI_UX.png"
+                        alt="MediQueue AI Slop vs Engineered UI/UX Before and After Login Comparison"
+                        class="comparison-image"
+                        onerror="this.style.display='none'; document.getElementById('imageError').style.display='block';"
+                    >
+
+                    <p
+                        id="imageError"
+                        class="hidden mt-4 rounded-lg bg-red-50 p-4 text-sm text-red-700"
+                    >
+                        The comparison image could not be loaded.
+                        Please check that the image is inside the
+                        public/images folder and that its filename is correct.
+                    </p>
+
+                </section>
+
+
+                <!-- BEFORE AND AFTER DETAILS -->
+                <section class="mt-7 grid grid-cols-1 gap-6 md:grid-cols-2">
+
+                    <!-- BEFORE -->
+                    <div class="comparison-card">
+
+                        <span class="comparison-label before-label">
+                            BEFORE — AI-GENERATED DESIGN
+                        </span>
+
+                        <h3 class="mb-3 text-xl font-bold text-slate-800">
+                            Initial AI Version
+                        </h3>
+
+                        <p class="mb-4 leading-relaxed text-slate-600">
+                            The initial login interface was generated using
+                            a short AI prompt and accepted with minimal
+                            review or modification.
+                        </p>
+
+                        <ul class="comparison-list">
+                            <li>Simple light-blue background.</li>
+                            <li>Basic MediQueue text branding.</li>
+                            <li>White rounded login card.</li>
+                            <li>Basic login form and blue login button.</li>
+                            <li>Limited visual refinement and customization.</li>
+                        </ul>
+
+                    </div>
+
+
+                    <!-- AFTER -->
+                    <div class="comparison-card">
+
+                        <span class="comparison-label after-label">
+                            AFTER — ENGINEERED DESIGN
+                        </span>
+
+                        <h3 class="mb-3 text-xl font-bold text-slate-800">
+                            Improved MediQueue Version
+                        </h3>
+
+                        <p class="mb-4 leading-relaxed text-slate-600">
+                            The improved interface was redesigned and refined
+                            to create a more professional login experience
+                            that reflects the purpose of a school clinic system.
+                        </p>
+
+                        <ul class="comparison-list">
+                            <li>Clinic-themed visual background.</li>
+                            <li>Improved MediQueue branding and logo placement.</li>
+                            <li>More polished login form layout.</li>
+                            <li>Improved spacing, alignment, and visual hierarchy.</li>
+                            <li>More consistent colors and interface styling.</li>
+                        </ul>
+
+                    </div>
+
+                </section>
+
+
+                <!-- PURPOSE -->
+                <section class="purpose-card">
+
+                    <h3 class="mb-3 text-xl font-bold text-slate-800">
+                        Purpose of the Redesign
+                    </h3>
+
+                    <p class="leading-relaxed text-slate-600">
+                        This comparison demonstrates the difference between
+                        an initial AI-generated interface and a manually
+                        reviewed and improved design. The redesign focuses
+                        on improving the visual presentation, consistency,
+                        usability, and overall user experience of MediQueue.
+                    </p>
+
+                </section>
+
+
+                <!-- FOOTER -->
+                <footer class="text-center text-slate-500 text-sm mt-8 pb-4">
+                    MediQueue — AI Slop vs. Engineered UI/UX
+                </footer>
+
+            </div>
+
+        </main>
+
+    </div>
+
+
+    <!-- MEDIQUEUE NAVIGATION SCRIPT -->
+    <script src="/navigation.js"></script>
+
+</body>
+</html>

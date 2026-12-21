@@ -107,12 +107,6 @@
 
         <p id="message" class="text-center mt-4 text-sm"></p>
 
-        <!-- <div class="text-center mt-6">
-            <a href="/" class="text-blue-700 hover:underline">
-                Back to Dashboard
-            </a>
-        </div> -->
-
     </div>
 
     <script>
@@ -138,23 +132,29 @@
 
                 if (response.ok) {
                     const role = String(data.staff?.role || '')
+                        .trim()
                         .toLowerCase();
 
                     let dashboard;
 
-                        if (role === 'nurse') {
-                            dashboard = '/index.html';
-                        } else if (role === 'doctor') {
-                            dashboard = '/physician.html';
-                        } else if (role === 'pharmacist') {
-                            dashboard = '/medicines.html';
-                        } else {
-                            message.textContent =
-                                'Your staff account has an unrecognized role. Please contact the system administrator.';
-                            message.className =
-                                'text-center mt-4 text-sm text-red-700';
-                            return;
-                        }
+                    if (role === 'nurse') {
+                        dashboard = '/index.html';
+                    } else if (
+                        role === 'doctor' ||
+                        role === 'physician'
+                    ) {
+                        dashboard = '/doctor.html';
+                    } else if (role === 'pharmacist') {
+                        dashboard = '/pharmacist.html';
+                    } else {
+                        message.textContent =
+                            'Your staff account has an unrecognized role. Please contact the system administrator.';
+
+                        message.className =
+                            'text-center mt-4 text-sm text-red-700';
+
+                        return;
+                    }
 
                     message.textContent = data.message;
                     message.className =
@@ -171,6 +171,8 @@
                 }
 
             } catch (error) {
+                console.error('Staff login error:', error);
+
                 message.textContent =
                     'Unable to connect to the server.';
 

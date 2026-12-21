@@ -11,44 +11,55 @@
 
 <body class="bg-slate-50 min-h-screen">
 
-    <header class="bg-blue-700 text-white p-5 shadow flex justify-between items-center">
-        <div class="flex items-center gap-3">
-            <img src="/images/logo.png" alt="" aria-hidden="true" class="h-24 w-24 object-contain">
-            <div>
-                <h1 class="text-4xl font-bold text-amber-300">MediQueue</h1>
-                <p class="text-sm text-blue-100">Appointment and Patient Queue Management</p>
-            </div>
+<header class="bg-blue-700 text-white p-5 shadow flex justify-between items-center">
+    <div class="flex items-center gap-3">
+        <img src="/images/logo.png" alt="" aria-hidden="true" class="h-24 w-24 object-contain">
+        <div>
+            <h1 class="text-4xl font-bold text-amber-300">MediQueue</h1>
+            <p class="text-sm text-blue-100">Appointment and Patient Queue Management</p>
         </div>
-        <div class="flex items-center gap-4">
-            <div class="flex items-center gap-2 text-blue-50">
-                <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M20 21a8 8 0 0 0-16 0"></path>
-                    <circle cx="12" cy="8" r="4"></circle>
-                </svg>
-                <span id="staffAccountName" class="font-semibold">Loading account...</span>
-            </div>
-            <button id="logoutButton" class="bg-slate-100 text-blue-900 px-5 py-2 rounded-lg font-semibold hover:bg-slate-200">
-                Logout
-            </button>
+    </div>
+
+    <div class="flex items-center gap-4">
+        <div class="flex items-center gap-2 text-blue-50">
+            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round"
+                aria-hidden="true">
+                <path d="M20 21a8 8 0 0 0-16 0"></path>
+                <circle cx="12" cy="8" r="4"></circle>
+            </svg>
+            <span id="staffAccountName" class="font-semibold">
+                Loading account...
+            </span>
         </div>
-    </header>
 
-    <div class="flex min-h-screen">
-        <aside class="bg-blue-900 w-64 p-5 border-r border-blue-800 shadow-sm">
-            <h2 class="text-xl font-bold text-blue-50 mb-5">Navigation</h2>
-            <nav class="space-y-3">
-                <a href="/" data-nav-link class="block text-gray-600 p-3 hover:bg-gray-100 rounded-lg">Dashboard</a>
-                <a href="/appointments.html" data-nav-link class="block text-gray-600 p-3 hover:bg-gray-100 rounded-lg">Appointments</a>
-                <a href="/queue.html" data-nav-link class="block text-gray-600 p-3 hover:bg-gray-100 rounded-lg">Patient Queue</a>
-                <a href="/consultations.html" data-nav-link class="block text-gray-600 p-3 hover:bg-gray-100 rounded-lg">Consultation Notes</a>
-                <a href="/medicines.html" data-nav-link class="block text-gray-600 p-3 hover:bg-gray-100 rounded-lg">Medicine Dispensing</a>
-                <a href="/statistics.html" data-nav-link class="block text-gray-600 p-3 hover:bg-gray-100 rounded-lg">Monthly Statistics</a>
-            </nav>
-        </aside>
+        <button id="logoutButton"
+            class="bg-slate-100 text-blue-900 px-5 py-2 rounded-lg font-semibold hover:bg-slate-200">
+            Logout
+        </button>
+    </div>
+</header>
 
-    <main class="flex-1 p-8">
-        <h2 class="text-3xl font-bold text-gray-800 mb-6">Medicine Dispensing Management</h2>
-        <section class="bg-blue-50 rounded-lg shadow p-6 mt-5">
+<div class="flex min-h-screen">
+
+    <aside class="bg-blue-900 w-64 p-5 border-r border-blue-800 shadow-sm">
+        <h2 class="text-xl font-bold text-blue-50 mb-5">
+            Navigation
+        </h2>
+
+        <nav class="space-y-3"></nav>
+    </aside>
+
+    <main class="flex-1 p-8 min-w-0">
+
+        <h2 class="text-3xl font-bold text-gray-800 mb-6">
+            Medicine Dispensing Management
+        </h2>
+
+        <!-- PHARMACIST-ONLY DISPENSING FORM -->
+        <section id="dispensingSection"
+            class="hidden bg-blue-50 rounded-lg shadow p-6 mt-5">
 
             <h2 class="text-2xl font-bold mb-4">
                 Record Medicine Dispensing
@@ -61,14 +72,10 @@
                         Student School ID
                     </label>
 
-                    <input
-                        type="text"
-                        id="studentId"
+                    <input type="text" id="studentId"
                         class="w-full border rounded p-2"
                         placeholder="Example: 23-LN-5177"
-                        autocomplete="off"
-                        required
-                    >
+                        autocomplete="off" required>
 
                     <p class="text-sm text-gray-500 mt-1">
                         Enter the student's actual school ID.
@@ -80,13 +87,9 @@
                         Medicine Name
                     </label>
 
-                    <input
-                        type="text"
-                        id="medicineName"
+                    <input type="text" id="medicineName"
                         class="w-full border rounded p-2"
-                        placeholder="Enter medicine name"
-                        required
-                    >
+                        placeholder="Enter medicine name" required>
                 </div>
 
                 <div>
@@ -94,14 +97,10 @@
                         Quantity
                     </label>
 
-                    <input
-                        type="number"
-                        id="quantity"
+                    <input type="number" id="quantity"
                         min="1"
                         class="w-full border rounded p-2"
-                        placeholder="Enter quantity"
-                        required
-                    >
+                        placeholder="Enter quantity" required>
                 </div>
 
                 <div>
@@ -109,12 +108,9 @@
                         Dosage
                     </label>
 
-                    <input
-                        type="text"
-                        id="dosage"
+                    <input type="text" id="dosage"
                         class="w-full border rounded p-2"
-                        placeholder="Example: 500 mg"
-                    >
+                        placeholder="Example: 500 mg">
                 </div>
 
                 <div>
@@ -122,25 +118,29 @@
                         Instructions
                     </label>
 
-                    <textarea
-                        id="instructions"
+                    <textarea id="instructions"
                         rows="3"
                         class="w-full border rounded p-2"
-                        placeholder="Enter instructions"
-                    ></textarea>
+                        placeholder="Enter instructions"></textarea>
                 </div>
 
-                <button
-                    type="submit"
-                    class="bg-blue-700 text-white px-5 py-2 rounded hover:bg-blue-800"
-                >
+                <button type="submit"
+                    class="bg-blue-700 text-white px-5 py-2 rounded-lg hover:bg-blue-800 transition">
                     Save Dispensing Record
                 </button>
 
             </form>
-
         </section>
 
+        <!-- VIEW-ONLY MESSAGE -->
+        <div id="viewOnlyMessage"
+            class="hidden bg-blue-100 border border-blue-200 text-blue-900 rounded-lg p-4 mt-5">
+
+            <p id="viewOnlyText" class="font-medium"></p>
+
+        </div>
+
+        <!-- DISPENSING HISTORY -->
         <section class="bg-blue-50 rounded-lg shadow p-6 mt-6">
 
             <h2 class="text-2xl font-bold mb-4">
@@ -157,13 +157,16 @@
                             <th class="p-3">Quantity</th>
                             <th class="p-3">Dosage</th>
                             <th class="p-3">Instructions</th>
+                            <th class="p-3">Dispensed By</th>
+                            <th class="p-3">Role</th>
                             <th class="p-3">Date</th>
                         </tr>
                     </thead>
 
                     <tbody id="medicineTable">
                         <tr>
-                            <td colspan="6" class="p-4 text-center">
+                            <td colspan="8"
+                                class="p-4 text-center text-gray-500">
                                 Loading medicine records...
                             </td>
                         </tr>
@@ -171,112 +174,278 @@
 
                 </table>
             </div>
-
         </section>
 
     </main>
-    </div>
+</div>
+
 <script src="/navigation.js"></script>
+
 <script>
 
-// LOAD MEDICINE DISPENSING HISTORY
-async function loadMedicines() {
-    try {
-        const response = await fetch('/api/medicines');
-        const data = await response.json();
+// CURRENT STAFF ROLE
+let currentStaffRole = '';
 
-        if (!response.ok) {
-            alert(data.message);
+
+// CHECK STAFF SESSION AND ROLE
+async function checkStaffRole() {
+
+    try {
+
+        const response = await fetch('/api/staff/session', {
+            method: 'GET',
+            credentials: 'same-origin',
+            cache: 'no-store'
+        });
+
+        if (response.status === 401) {
+            window.location.replace('/login.html');
             return;
         }
 
-        const table = document.getElementById('medicineTable');
-        table.innerHTML = '';
+        if (!response.ok) {
+            throw new Error('Unable to verify staff session.');
+        }
 
-        if (!data.records || data.records.length === 0) {
-            table.innerHTML = `
+        const data = await response.json();
+
+        const staff = data.staff || data;
+
+        currentStaffRole = String(staff.role || '')
+            .trim()
+            .toLowerCase();
+
+        // SUPPORT OLD PHYSICIAN ROLE
+        if (currentStaffRole === 'physician') {
+            currentStaffRole = 'doctor';
+        }
+
+        const allowedRoles = [
+            'nurse',
+            'doctor',
+            'pharmacist'
+        ];
+
+        if (!allowedRoles.includes(currentStaffRole)) {
+            document.getElementById('medicineTable').innerHTML = `
                 <tr>
-                    <td colspan="6" class="p-4 text-center text-gray-500">
-                        No medicine dispensing records found.
+                    <td colspan="8"
+                        class="p-4 text-center text-red-600">
+                        You are not authorized to view this page.
                     </td>
                 </tr>
             `;
             return;
         }
 
-        data.records.forEach(record => {
-            const row = document.createElement('tr');
-            row.className = 'border-b';
+        // PHARMACIST CAN RECORD DISPENSING
+        if (currentStaffRole === 'pharmacist') {
 
-            const values = [
-                `${record.student_first_name} ${record.student_last_name}`,
-                record.medicine_name,
-                record.quantity,
-                record.dosage || '-',
-                record.instructions || '-',
-                record.dispensed_at
-            ];
+            document.getElementById('dispensingSection')
+                .classList.remove('hidden');
 
-            values.forEach(value => {
-                const cell = document.createElement('td');
-                cell.className = 'p-3';
-                cell.textContent = value ?? '';
-                row.appendChild(cell);
-            });
+        }
 
-            table.appendChild(row);
-        });
+        // NURSE AND DOCTOR ARE VIEW-ONLY
+        else {
+
+            document.getElementById('dispensingSection')
+                .classList.add('hidden');
+
+            const message = document.getElementById('viewOnlyMessage');
+
+            message.classList.remove('hidden');
+
+            document.getElementById('viewOnlyText').textContent =
+                currentStaffRole === 'doctor'
+                    ? 'You can view medicine dispensing records. Only the Pharmacist can record medicine dispensing.'
+                    : 'You can view medicine dispensing records. Only the Pharmacist can record medicine dispensing.';
+        }
+
+        // LOAD MEDICINE HISTORY FOR ALL THREE ROLES
+        loadMedicines();
 
     } catch (error) {
-        console.error('Error loading medicine records:', error);
-        alert('Unable to load medicine records.');
+
+        console.error('Error checking staff role:', error);
+
+        document.getElementById('medicineTable').innerHTML = `
+            <tr>
+                <td colspan="8"
+                    class="p-4 text-center text-red-600">
+                    Unable to verify your staff account.
+                </td>
+            </tr>
+        `;
     }
 }
 
 
-// SAVE MEDICINE DISPENSING RECORD
-document.getElementById('medicineForm').addEventListener('submit', async (event) => {
-    event.preventDefault();
-
-    const student_id = document.getElementById('studentId').value.trim();
-    const medicine_name = document.getElementById('medicineName').value.trim();
-    const quantity = document.getElementById('quantity').value;
-    const dosage = document.getElementById('dosage').value.trim();
-    const instructions = document.getElementById('instructions').value.trim();
+// LOAD MEDICINE DISPENSING HISTORY
+async function loadMedicines() {
 
     try {
+
         const response = await fetch('/api/medicines', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                student_id,
-                medicine_name,
-                quantity,
-                dosage,
-                instructions
-            })
+            method: 'GET',
+            credentials: 'same-origin',
+            cache: 'no-store'
         });
 
         const data = await response.json();
 
-        alert(data.message);
-
-        if (response.ok) {
-            document.getElementById('medicineForm').reset();
-            loadMedicines();
+        if (!response.ok) {
+            throw new Error(
+                data.message || 'Unable to load medicine records.'
+            );
         }
 
+        const table = document.getElementById('medicineTable');
+
+        table.innerHTML = '';
+
+        if (!data.records || data.records.length === 0) {
+
+            table.innerHTML = `
+                <tr>
+                    <td colspan="8"
+                        class="p-4 text-center text-gray-500">
+                        No medicine dispensing records found.
+                    </td>
+                </tr>
+            `;
+
+            return;
+        }
+
+        data.records.forEach(record => {
+
+            const row = document.createElement('tr');
+
+            row.className = 'border-b hover:bg-blue-100 transition';
+
+            const staffName = [
+                record.staff_first_name,
+                record.staff_last_name
+            ].filter(Boolean).join(' ') || '-';
+
+            const values = [
+                `${record.student_first_name || ''} ${record.student_last_name || ''}`.trim(),
+                record.medicine_name,
+                record.quantity,
+                record.dosage || '-',
+                record.instructions || '-',
+                staffName,
+                record.staff_role || '-',
+                record.dispensed_at || '-'
+            ];
+
+            values.forEach(value => {
+
+                const cell = document.createElement('td');
+
+                cell.className = 'p-3';
+
+                cell.textContent = value ?? '-';
+
+                row.appendChild(cell);
+
+            });
+
+            table.appendChild(row);
+
+        });
+
     } catch (error) {
-        console.error('Error saving medicine record:', error);
-        alert('Unable to save medicine dispensing record.');
+
+        console.error('Error loading medicine records:', error);
+
+        document.getElementById('medicineTable').innerHTML = `
+            <tr>
+                <td colspan="8"
+                    class="p-4 text-center text-red-600">
+                    Unable to load medicine records.
+                </td>
+            </tr>
+        `;
     }
-});
+}
 
 
-// LOAD RECORDS WHEN PAGE OPENS
-loadMedicines();
+// SAVE MEDICINE DISPENSING
+// PHARMACIST ONLY
+document.getElementById('medicineForm')
+    .addEventListener('submit', async (event) => {
+
+        event.preventDefault();
+
+        if (currentStaffRole !== 'pharmacist') {
+            alert('Only the Pharmacist can record medicine dispensing.');
+            return;
+        }
+
+        const student_id =
+            document.getElementById('studentId').value.trim();
+
+        const medicine_name =
+            document.getElementById('medicineName').value.trim();
+
+        const quantity =
+            document.getElementById('quantity').value;
+
+        const dosage =
+            document.getElementById('dosage').value.trim();
+
+        const instructions =
+            document.getElementById('instructions').value.trim();
+
+        try {
+
+            const response = await fetch('/api/medicines', {
+
+                method: 'POST',
+
+                credentials: 'same-origin',
+
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+
+                body: JSON.stringify({
+                    student_id,
+                    medicine_name,
+                    quantity,
+                    dosage,
+                    instructions
+                })
+
+            });
+
+            const data = await response.json();
+
+            alert(data.message || 'Request completed.');
+
+            if (response.ok) {
+
+                document.getElementById('medicineForm').reset();
+
+                loadMedicines();
+
+            }
+
+        } catch (error) {
+
+            console.error('Error saving medicine record:', error);
+
+            alert('Unable to save medicine dispensing record.');
+
+        }
+
+    });
+
+
+// INITIALIZE PAGE
+checkStaffRole();
 
 </script>
 
