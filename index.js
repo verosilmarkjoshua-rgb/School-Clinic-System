@@ -1,8 +1,8 @@
-
 require('dotenv').config({ quiet: true });
 
 const express = require('express');
 const http = require('http');
+const path = require('path');
 const { Server } = require('socket.io');
 const session = require('express-session');
 const dbPromise = require('./config/db');
@@ -50,7 +50,8 @@ const protectedPages = [
     '/queue.html',
     '/consultations.html',
     '/medicines.html',
-    '/statistics.html'
+    '/statistics.html',
+    '/architecture'
 ];
 
 app.use((req, res, next) => {
@@ -64,11 +65,11 @@ app.use((req, res, next) => {
 
     const role = String(req.session.staff.role || '').toLowerCase();
 
-   if (
-    role !== 'nurse' &&
-    role !== 'doctor' &&
-    role !== 'pharmacist'
-) {
+    if (
+        role !== 'nurse' &&
+        role !== 'doctor' &&
+        role !== 'pharmacist'
+    ) {
         return res.status(403).send('Access denied. Invalid staff role.');
     }
 
@@ -94,6 +95,13 @@ app.use((req, res, next) => {
 
 // SERVE FRONTEND FILES
 app.use(express.static('public'));
+
+// SYSTEM ARCHITECTURE PAGE
+app.get('/architecture', (req, res) => {
+    res.sendFile(
+        require('path').join(__dirname, 'public', 'architecture.html')
+    );
+});
 
 // API ROUTES
 app.use('/api/students', studentRoutes);
