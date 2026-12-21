@@ -6,24 +6,11 @@ const bcrypt = require('bcrypt');
 // CREATE STAFF ACCOUNT
 // ==========================================
 
-async function createStaffAccount(db, prefix, role, optional = false) {
+async function createStaffAccount(db, prefix, role) {
     const firstName = process.env[`${prefix}_FIRST_NAME`];
     const lastName = process.env[`${prefix}_LAST_NAME`];
     const email = process.env[`${prefix}_EMAIL`];
     const password = process.env[`${prefix}_PASSWORD`];
-
-    if (
-        optional &&
-        !firstName &&
-        !lastName &&
-        !email &&
-        !password
-    ) {
-        console.warn(
-            `${role} account configuration is missing; skipping automatic account creation.`
-        );
-        return;
-    }
 
     if (!firstName || !lastName || !email || !password) {
         throw new Error(
@@ -37,7 +24,7 @@ async function createStaffAccount(db, prefix, role, optional = false) {
     );
 
     if (existingStaff) {
-        console.log(`${role} account already exists.`);
+        console.log(`${role} account already exists; leaving unchanged.`);
         return;
     }
 
@@ -50,6 +37,80 @@ async function createStaffAccount(db, prefix, role, optional = false) {
     `, [firstName, lastName, email, hashedPassword, role]);
 
     console.log(`${role} account created successfully!`);
+}
+
+// ==========================================
+// CREATE 10 DEMO STUDENT ACCOUNTS
+// ==========================================
+
+async function createDemoStudentAccounts(db) {
+    const password = process.env.STUDENT_DEFAULT_PASSWORD;
+
+    if (!password || password.length < 8) {
+        throw new Error(
+            'STUDENT_DEFAULT_PASSWORD must be set in .env and contain at least 8 characters.'
+        );
+    }
+
+    const students = [
+        ['26-SC-0001', 'Alex', 'Santos', 'student01@schoolclinic.test', 'BS Nursing', 1],
+        ['26-SC-0002', 'Jamie', 'Reyes', 'student02@schoolclinic.test', 'BS Nursing', 1],
+        ['26-SC-0003', 'Taylor', 'Cruz', 'student03@schoolclinic.test', 'BS Information Technology', 2],
+        ['26-SC-0004', 'Morgan', 'Garcia', 'student04@schoolclinic.test', 'BS Information Technology', 2],
+        ['26-SC-0005', 'Casey', 'Mendoza', 'student05@schoolclinic.test', 'BS Education', 3],
+        ['26-SC-0006', 'Riley', 'Bautista', 'student06@schoolclinic.test', 'BS Education', 3],
+        ['26-SC-0007', 'Jordan', 'Flores', 'student07@schoolclinic.test', 'BS Nursing', 4],
+        ['26-SC-0008', 'Avery', 'Navarro', 'student08@schoolclinic.test', 'BS Information Technology', 1],
+        ['26-SC-0009', 'Cameron', 'Aquino', 'student09@schoolclinic.test', 'BS Education', 2],
+        ['26-SC-0010', 'Drew', 'Castillo', 'student10@schoolclinic.test', 'BS Nursing', 3]
+    ];
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+    let created = 0;
+
+    for (const student of students) {
+        const [
+            studentId,
+            firstName,
+            lastName,
+            email,
+            course,
+            yearLevel
+        ] = student;
+
+        const existing = await db.get(
+            'SELECT id FROM students WHERE student_id = ? OR email = ?',
+            [studentId, email]
+        );
+
+        if (existing) {
+            console.log(
+                `Student ${studentId} already exists; leaving unchanged.`
+            );
+            continue;
+        }
+
+        await db.run(
+            `INSERT INTO students
+             (student_id, first_name, last_name, email, course, year_level, password)
+             VALUES (?, ?, ?, ?, ?, ?, ?)`,
+            [
+                studentId,
+                firstName,
+                lastName,
+                email,
+                course,
+                yearLevel,
+                hashedPassword
+            ]
+        );
+
+        created++;
+    }
+
+    console.log(
+        `Demo student seeding complete: ${created} new account(s) created.`
+    );
 }
 
 // ==========================================
@@ -92,10 +153,6 @@ async function initializeDatabase() {
     await db.exec(`
         PRAGMA foreign_keys = ON;
 
-        -- ======================================
-        -- STUDENTS
-        -- ======================================
-
         CREATE TABLE IF NOT EXISTS students (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             student_id TEXT UNIQUE NOT NULL,
@@ -107,10 +164,6 @@ async function initializeDatabase() {
             created_at DATETIME DEFAULT CURRENT_TIMESTAMP
         );
 
-        -- ======================================
-        -- CLINIC STAFF
-        -- ======================================
-
         CREATE TABLE IF NOT EXISTS clinic_staff (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             first_name TEXT NOT NULL,
@@ -121,113 +174,71 @@ async function initializeDatabase() {
             created_at DATETIME DEFAULT CURRENT_TIMESTAMP
         );
 
-        -- ======================================
-        -- APPOINTMENTS
-        -- ======================================
-
         CREATE TABLE IF NOT EXISTS appointments (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
-
             student_id INTEGER
                 REFERENCES students(id) ON DELETE CASCADE,
-
             appointment_date DATE NOT NULL,
             appointment_time TIME NOT NULL,
             reason TEXT NOT NULL,
             status TEXT DEFAULT 'pending',
             created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
             appointment_reference TEXT,
-
             doctor_id INTEGER
                 REFERENCES clinic_staff(id) ON DELETE SET NULL,
-
             created_by_staff_id INTEGER
                 REFERENCES clinic_staff(id) ON DELETE SET NULL
         );
 
-        -- ======================================
-        -- DOCTOR AVAILABILITY
-        -- ======================================
-
         CREATE TABLE IF NOT EXISTS doctor_availability (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
-
             doctor_id INTEGER NOT NULL,
-
             day_of_week INTEGER NOT NULL
                 CHECK (day_of_week BETWEEN 0 AND 6),
-
             start_time TIME NOT NULL,
             end_time TIME NOT NULL,
-
             is_available INTEGER NOT NULL DEFAULT 1
                 CHECK (is_available IN (0, 1)),
-
             created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
             updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-
             FOREIGN KEY (doctor_id)
                 REFERENCES clinic_staff(id) ON DELETE CASCADE,
-
             CHECK (start_time < end_time),
-
             UNIQUE (doctor_id, day_of_week, start_time, end_time)
         );
 
-        -- ======================================
-        -- PATIENT QUEUE
-        -- ======================================
-
         CREATE TABLE IF NOT EXISTS patient_queue (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
-
             student_id INTEGER NOT NULL,
             appointment_id INTEGER,
             queue_number INTEGER NOT NULL,
-
             queue_type TEXT NOT NULL
                 CHECK (queue_type IN ('appointment', 'walk-in')),
-
             status TEXT DEFAULT 'waiting',
             created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-
             FOREIGN KEY (student_id)
                 REFERENCES students(id) ON DELETE CASCADE,
-
             FOREIGN KEY (appointment_id)
                 REFERENCES appointments(id) ON DELETE CASCADE
         );
 
-        -- ======================================
-        -- CONSULTATION NOTES
-        -- ======================================
-
         CREATE TABLE IF NOT EXISTS consultation_notes (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
-
             student_id INTEGER NOT NULL,
             staff_id INTEGER NOT NULL,
             appointment_id INTEGER,
             notes TEXT NOT NULL,
             created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-
             FOREIGN KEY (student_id)
                 REFERENCES students(id) ON DELETE CASCADE,
-
             FOREIGN KEY (staff_id)
                 REFERENCES clinic_staff(id) ON DELETE CASCADE,
-
             FOREIGN KEY (appointment_id)
                 REFERENCES appointments(id) ON DELETE SET NULL
         );
 
-        -- ======================================
-        -- MEDICINE DISPENSING
-        -- ======================================
-
         CREATE TABLE IF NOT EXISTS medicine_dispensing (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
-
             student_id INTEGER NOT NULL,
             staff_id INTEGER NOT NULL,
             medicine_name TEXT NOT NULL,
@@ -235,10 +246,8 @@ async function initializeDatabase() {
             dosage TEXT,
             instructions TEXT,
             dispensed_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-
             FOREIGN KEY (student_id)
                 REFERENCES students(id) ON DELETE CASCADE,
-
             FOREIGN KEY (staff_id)
                 REFERENCES clinic_staff(id) ON DELETE CASCADE
         );
@@ -246,10 +255,8 @@ async function initializeDatabase() {
 
     // ==========================================
     // DATABASE MIGRATIONS
-    // RUN BEFORE CREATING INDEXES
     // ==========================================
 
-    // Migrate existing students table.
     await addColumnIfMissing(
         db,
         'students',
@@ -257,7 +264,6 @@ async function initializeDatabase() {
         'TEXT'
     );
 
-    // Migrate existing appointments table.
     await addColumnIfMissing(
         db,
         'appointments',
@@ -276,7 +282,6 @@ async function initializeDatabase() {
 
     // ==========================================
     // APPOINTMENT INDEXES
-    // SAFE TO CREATE AFTER MIGRATIONS
     // ==========================================
 
     await db.exec(`
@@ -297,9 +302,6 @@ async function initializeDatabase() {
         idx_appointments_doctor_date
         ON appointments(doctor_id, appointment_date);
 
-        -- Recreate the unique index so completed appointments
-        -- do not block a new appointment at the same time.
-
         DROP INDEX IF EXISTS idx_appointments_doctor_time;
 
         CREATE UNIQUE INDEX
@@ -312,8 +314,6 @@ async function initializeDatabase() {
         WHERE doctor_id IS NOT NULL
           AND LOWER(COALESCE(status, 'pending'))
               NOT IN ('cancelled', 'rejected', 'completed');
-
-        -- Doctor availability indexes.
 
         CREATE INDEX IF NOT EXISTS
         idx_doctor_availability_doctor
@@ -339,28 +339,14 @@ async function initializeDatabase() {
     console.log('Doctor role migration checked.');
 
     // ==========================================
-    // CREATE STAFF ACCOUNTS
+    // SEED 10 STUDENTS AND 3 STAFF ACCOUNTS
     // ==========================================
 
-    await createStaffAccount(
-        db,
-        'STAFF',
-        'nurse'
-    );
+    await createDemoStudentAccounts(db);
 
-    await createStaffAccount(
-        db,
-        'PHYSICIAN',
-        'doctor',
-        true
-    );
-
-    await createStaffAccount(
-        db,
-        'PHARMACIST',
-        'pharmacist',
-        true
-    );
+    await createStaffAccount(db, 'STAFF', 'nurse');
+    await createStaffAccount(db, 'PHYSICIAN', 'doctor');
+    await createStaffAccount(db, 'PHARMACIST', 'pharmacist');
 
     console.log('Database initialized successfully!');
 }
