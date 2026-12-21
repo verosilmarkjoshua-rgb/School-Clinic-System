@@ -12,6 +12,7 @@ const seedSampleRecords = require('./database/seedSampleRecords');
 
 // IMPORT ROUTES
 const studentRoutes = require('./routes/studentRoutes');
+const studentAuthRoutes = require('./routes/studentAuthRoutes');
 const appointmentRoutes = require('./routes/appointmentRoutes');
 const queueRoutes = require('./routes/queueRoutes');
 const staffRoutes = require('./routes/staffRoutes');
@@ -89,6 +90,7 @@ app.use(express.static('public'));
 
 // API ROUTES
 app.use('/api/students', studentRoutes);
+app.use('/api/student-auth', studentAuthRoutes);
 app.use('/api/appointments', appointmentRoutes);
 app.use('/api/queue', queueRoutes);
 app.use('/api/staff', staffRoutes);
