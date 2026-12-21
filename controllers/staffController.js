@@ -17,7 +17,7 @@ exports.loginStaff = async (req, res) => {
 
         const staff = await db.get(
             'SELECT * FROM clinic_staff WHERE email = ?',
-            [email]
+            [email.trim().toLowerCase()]
         );
 
         if (!staff) {
@@ -37,17 +37,58 @@ exports.loginStaff = async (req, res) => {
             });
         }
 
-        req.session.staff = {
-            id: staff.id,
-            first_name: staff.first_name,
-            last_name: staff.last_name,
-            email: staff.email,
-            role: staff.role
-        };
+        // SUPPORT OLD PHYSICIAN ACCOUNTS
+        let staffRole = String(staff.role || '').toLowerCase();
 
-        res.status(200).json({
-            message: 'Staff login successful!',
-            staff: req.session.staff
+        if (staffRole === 'physician') {
+            staffRole = 'doctor';
+
+            await db.run(
+                'UPDATE clinic_staff SET role = ? WHERE id = ?',
+                ['doctor', staff.id]
+            );
+        }
+
+        const allowedRoles = ['nurse', 'doctor', 'pharmacist'];
+
+        if (!allowedRoles.includes(staffRole)) {
+            return res.status(403).json({
+                message: 'This staff account has an invalid role.'
+            });
+        }
+
+        // REGENERATE SESSION AFTER LOGIN
+        req.session.regenerate((error) => {
+            if (error) {
+                console.error('Session regeneration error:', error.message);
+
+                return res.status(500).json({
+                    message: 'Unable to create login session.'
+                });
+            }
+
+            req.session.staff = {
+                id: staff.id,
+                first_name: staff.first_name,
+                last_name: staff.last_name,
+                email: staff.email,
+                role: staffRole
+            };
+
+            req.session.save((saveError) => {
+                if (saveError) {
+                    console.error('Session save error:', saveError.message);
+
+                    return res.status(500).json({
+                        message: 'Unable to save login session.'
+                    });
+                }
+
+                res.status(200).json({
+                    message: 'Staff login successful!',
+                    staff: req.session.staff
+                });
+            });
         });
 
     } catch (error) {

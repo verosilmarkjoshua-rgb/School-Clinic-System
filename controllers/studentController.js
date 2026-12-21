@@ -1,11 +1,17 @@
 
 const dbPromise = require('../config/db');
+const bcrypt = require('bcrypt');
 
 // GET ALL STUDENTS
 exports.getAllStudents = async (req, res) => {
     try {
         const db = await dbPromise;
-        const students = await db.all('SELECT * FROM students');
+
+        const students = await db.all(`
+            SELECT id, student_id, first_name, last_name,
+                   email, course, year_level, created_at
+            FROM students
+        `);
 
         res.status(200).json({
             message: 'Students retrieved successfully!',
@@ -30,46 +36,53 @@ exports.createStudent = async (req, res) => {
             last_name,
             email,
             course,
-            year_level
+            year_level,
+            password
         } = req.body;
 
-        // CHECK REQUIRED FIELDS
         if (
             !student_id?.trim() ||
             !first_name?.trim() ||
             !last_name?.trim() ||
-            !email?.trim()
+            !email?.trim() ||
+            !password
         ) {
             return res.status(400).json({
-                message: 'Student ID, first name, last name, and email are required.'
+                message: 'Student ID, name, email, and password are required.'
             });
         }
 
-        // VALIDATE STUDENT ID FORMAT
+        const studentId = student_id.trim();
+        const studentEmail = email.trim().toLowerCase();
+
         const studentIdPattern = /^[0-9]{2}-[A-Za-z]{2}-[0-9]{4}$/;
 
-        if (!studentIdPattern.test(student_id.trim())) {
+        if (!studentIdPattern.test(studentId)) {
             return res.status(400).json({
                 message: 'Invalid Student ID format. Example: 23-LN-5177.'
             });
         }
 
-        // VALIDATE EMAIL
         const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-        if (!emailPattern.test(email.trim())) {
+        if (!emailPattern.test(studentEmail)) {
             return res.status(400).json({
                 message: 'Please enter a valid email address.'
             });
         }
 
+        if (password.length < 8) {
+            return res.status(400).json({
+                message: 'Password must be at least 8 characters long.'
+            });
+        }
+
         const db = await dbPromise;
 
-        // CHECK FOR EXISTING STUDENT ID OR EMAIL
         const existingStudent = await db.get(
             `SELECT id FROM students
              WHERE student_id = ? OR email = ?`,
-            [student_id.trim(), email.trim()]
+            [studentId, studentEmail]
         );
 
         if (existingStudent) {
@@ -78,23 +91,26 @@ exports.createStudent = async (req, res) => {
             });
         }
 
-        // SAVE STUDENT INFORMATION
+        const hashedPassword = await bcrypt.hash(password, 10);
+
         const result = await db.run(
             `INSERT INTO students
-            (student_id, first_name, last_name, email, course, year_level)
-            VALUES (?, ?, ?, ?, ?, ?)`,
+            (student_id, first_name, last_name, email,
+             course, year_level, password)
+            VALUES (?, ?, ?, ?, ?, ?, ?)`,
             [
-                student_id.trim(),
+                studentId,
                 first_name.trim(),
                 last_name.trim(),
-                email.trim(),
+                studentEmail,
                 course?.trim() || null,
-                year_level ? Number(year_level) : null
+                year_level ? Number(year_level) : null,
+                hashedPassword
             ]
         );
 
         res.status(201).json({
-            message: 'Student created successfully!',
+            message: 'Student account created successfully!',
             id: result.lastID
         });
 

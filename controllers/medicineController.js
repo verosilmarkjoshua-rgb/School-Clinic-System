@@ -18,15 +18,20 @@ exports.dispenseMedicine = async (req, res) => {
             !student_id ||
             !String(student_id).trim() ||
             !medicine_name ||
-            !medicine_name.trim() ||
-            !quantity
+            !String(medicine_name).trim() ||
+            quantity === undefined ||
+            quantity === null ||
+            quantity === ''
         ) {
             return res.status(400).json({
                 message: 'Student ID, medicine name, and quantity are required.'
             });
         }
 
-        if (!Number.isInteger(Number(quantity)) || Number(quantity) <= 0) {
+        if (
+            !Number.isInteger(Number(quantity)) ||
+            Number(quantity) <= 0
+        ) {
             return res.status(400).json({
                 message: 'Quantity must be a positive whole number.'
             });
@@ -34,7 +39,7 @@ exports.dispenseMedicine = async (req, res) => {
 
         const db = await dbPromise;
 
-        // Find student using the actual school ID
+        // FIND STUDENT USING ACTUAL SCHOOL ID
         const student = await db.get(
             'SELECT id FROM students WHERE student_id = ?',
             [String(student_id).trim()]
@@ -46,31 +51,37 @@ exports.dispenseMedicine = async (req, res) => {
             });
         }
 
-        // Use internal database ID for the database relationship
-        const internalStudentId = student.id;
-
+        // RECORD DISPENSING
         const result = await db.run(`
             INSERT INTO medicine_dispensing
-            (student_id, staff_id, medicine_name, quantity, dosage, instructions)
+            (
+                student_id,
+                staff_id,
+                medicine_name,
+                quantity,
+                dosage,
+                instructions
+            )
             VALUES (?, ?, ?, ?, ?, ?)
         `, [
-            internalStudentId,
+            student.id,
             staff_id,
-            medicine_name.trim(),
+            String(medicine_name).trim(),
             Number(quantity),
-            dosage ? dosage.trim() : null,
-            instructions ? instructions.trim() : null
+            dosage ? String(dosage).trim() : null,
+            instructions ? String(instructions).trim() : null
         ]);
 
-        res.status(201).json({
+        return res.status(201).json({
             message: 'Medicine dispensing recorded successfully!',
-            record_id: result.lastID
+            record_id: result.lastID,
+            dispensed_by: req.session.staff.role
         });
 
     } catch (error) {
         console.error('Medicine dispensing error:', error.message);
 
-        res.status(500).json({
+        return res.status(500).json({
             message: 'Failed to record medicine dispensing.'
         });
     }
@@ -88,7 +99,8 @@ exports.getAllDispensing = async (req, res) => {
                 students.first_name AS student_first_name,
                 students.last_name AS student_last_name,
                 clinic_staff.first_name AS staff_first_name,
-                clinic_staff.last_name AS staff_last_name
+                clinic_staff.last_name AS staff_last_name,
+                clinic_staff.role AS staff_role
             FROM medicine_dispensing
             JOIN students
                 ON medicine_dispensing.student_id = students.id
@@ -97,7 +109,7 @@ exports.getAllDispensing = async (req, res) => {
             ORDER BY medicine_dispensing.dispensed_at DESC
         `);
 
-        res.status(200).json({
+        return res.status(200).json({
             message: 'Medicine dispensing records retrieved successfully!',
             records
         });
@@ -105,7 +117,7 @@ exports.getAllDispensing = async (req, res) => {
     } catch (error) {
         console.error('Medicine retrieval error:', error.message);
 
-        res.status(500).json({
+        return res.status(500).json({
             message: 'Failed to retrieve medicine dispensing records.'
         });
     }

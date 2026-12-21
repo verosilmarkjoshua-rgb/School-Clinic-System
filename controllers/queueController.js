@@ -1,7 +1,8 @@
 
 const dbPromise = require('../config/db');
 
-// GET ALL PATIENTS IN THE QUEUE
+// GET ACTIVE PATIENTS IN THE QUEUE
+// COMPLETED PATIENTS ARE HIDDEN, NOT DELETED
 exports.getAllQueue = async (req, res) => {
     try {
         const db = await dbPromise;
@@ -15,11 +16,12 @@ exports.getAllQueue = async (req, res) => {
             FROM patient_queue
             JOIN students
                 ON patient_queue.student_id = students.id
+            WHERE LOWER(patient_queue.status) != 'completed'
             ORDER BY patient_queue.queue_number ASC
         `);
 
         res.status(200).json({
-            message: 'Patient queue retrieved successfully!',
+            message: 'Active patient queue retrieved successfully!',
             queue
         });
 
@@ -28,6 +30,64 @@ exports.getAllQueue = async (req, res) => {
 
         res.status(500).json({
             message: 'Failed to retrieve patient queue.'
+        });
+    }
+};
+
+
+// GET QUEUE INFORMATION FOR THE LOGGED-IN STUDENT
+// INCLUDES COMPLETED ENTRIES FOR STUDENT HISTORY
+exports.getStudentQueue = async (req, res) => {
+    try {
+        const db = await dbPromise;
+
+        const studentId = req.session.student.id;
+
+        const queue = await db.all(`
+            SELECT
+                patient_queue.id,
+                patient_queue.queue_number,
+                patient_queue.queue_type,
+                patient_queue.status,
+                patient_queue.created_at,
+                patient_queue.appointment_id
+            FROM patient_queue
+            WHERE patient_queue.student_id = ?
+            ORDER BY patient_queue.queue_number ASC
+        `, [studentId]);
+
+        const queueWithPosition = await Promise.all(
+            queue.map(async (entry) => {
+                let position = null;
+
+                if (entry.status === 'waiting') {
+                    const result = await db.get(`
+                        SELECT COUNT(*) AS patientsAhead
+                        FROM patient_queue
+                        WHERE status = 'waiting'
+                          AND queue_number < ?
+                    `, [entry.queue_number]);
+
+                    position = result.patientsAhead + 1;
+                }
+
+                return {
+                    ...entry,
+                    position
+                };
+            })
+        );
+
+        return res.status(200).json({
+            message: 'Your queue information was retrieved successfully!',
+            queue: queueWithPosition
+        });
+
+    } catch (error) {
+        console.error('Student queue retrieval error:', error.message);
+
+        return res.status(500).json({
+            message: 'Failed to retrieve your queue information.'
         });
     }
 };
@@ -83,7 +143,7 @@ exports.addWalkIn = async (req, res) => {
             });
         }
 
-        res.status(201).json({
+        return res.status(201).json({
             message: 'Walk-in patient added successfully!',
             queue_number: queueNumber
         });
@@ -91,7 +151,7 @@ exports.addWalkIn = async (req, res) => {
     } catch (error) {
         console.error('Error adding walk-in:', error.message);
 
-        res.status(500).json({
+        return res.status(500).json({
             message: 'Failed to add walk-in patient.'
         });
     }
@@ -119,7 +179,7 @@ exports.getCurrentStatus = async (req, res) => {
             LIMIT 1
         `);
 
-        res.status(200).json({
+        return res.status(200).json({
             message: 'Current patient queue status retrieved successfully!',
             currentPatient: currentPatient || null
         });
@@ -127,7 +187,7 @@ exports.getCurrentStatus = async (req, res) => {
     } catch (error) {
         console.error('Error retrieving current status:', error.message);
 
-        res.status(500).json({
+        return res.status(500).json({
             message: 'Failed to retrieve current queue status.'
         });
     }
@@ -135,7 +195,12 @@ exports.getCurrentStatus = async (req, res) => {
 
 
 // UPDATE PATIENT QUEUE STATUS
+// WHEN COMPLETED, AUTOMATICALLY COMPLETE THE LINKED APPOINTMENT
 exports.updateQueueStatus = async (req, res) => {
+    const db = await dbPromise;
+
+    let transactionStarted = false;
+
     try {
         const { id } = req.params;
         const { status } = req.body;
@@ -146,45 +211,97 @@ exports.updateQueueStatus = async (req, res) => {
             'completed'
         ];
 
-        if (!allowedStatuses.includes(status)) {
+        const normalizedStatus = String(status || '').toLowerCase();
+
+        if (!allowedStatuses.includes(normalizedStatus)) {
             return res.status(400).json({
                 message: 'Invalid queue status.'
             });
         }
 
-        const db = await dbPromise;
-
-        const result = await db.run(
-            `UPDATE patient_queue
-             SET status = ?
-             WHERE id = ?`,
-            [status, id]
+        const queueEntry = await db.get(
+            `SELECT * FROM patient_queue WHERE id = ?`,
+            [id]
         );
 
-        if (result.changes === 0) {
+        if (!queueEntry) {
             return res.status(404).json({
                 message: 'Queue patient not found.'
             });
         }
 
+        await db.exec('BEGIN IMMEDIATE');
+        transactionStarted = true;
+
+        // UPDATE QUEUE STATUS
+        await db.run(
+            `UPDATE patient_queue
+             SET status = ?
+             WHERE id = ?`,
+            [normalizedStatus, id]
+        );
+
+        // AUTOMATICALLY COMPLETE LINKED APPOINTMENT
+        if (
+            normalizedStatus === 'completed' &&
+            queueEntry.appointment_id
+        ) {
+            await db.run(
+                `UPDATE appointments
+                 SET status = 'completed'
+                 WHERE id = ?`,
+                [queueEntry.appointment_id]
+            );
+        }
+
+        await db.exec('COMMIT');
+        transactionStarted = false;
+
+        // NOTIFY ALL CONNECTED STAFF
         const io = req.app.get('io');
 
         if (io) {
             io.emit('queueUpdated', {
                 action: 'status-updated',
                 queue_id: Number(id),
-                status
+                appointment_id: queueEntry.appointment_id || null,
+                status: normalizedStatus
             });
+
+            if (
+                normalizedStatus === 'completed' &&
+                queueEntry.appointment_id
+            ) {
+                io.emit('appointmentUpdated', {
+                    action: 'completed',
+                    appointment_id: queueEntry.appointment_id
+                });
+            }
         }
 
-        res.status(200).json({
-            message: 'Patient queue status updated successfully!'
+        return res.status(200).json({
+            message: normalizedStatus === 'completed'
+                ? 'Patient completed successfully! The patient has been removed from the active queue and the linked appointment has been completed.'
+                : 'Patient queue status updated successfully!',
+            status: normalizedStatus
         });
 
     } catch (error) {
+
+        if (transactionStarted) {
+            try {
+                await db.exec('ROLLBACK');
+            } catch (rollbackError) {
+                console.error(
+                    'Transaction rollback error:',
+                    rollbackError.message
+                );
+            }
+        }
+
         console.error('Error updating queue status:', error.message);
 
-        res.status(500).json({
+        return res.status(500).json({
             message: 'Failed to update patient queue status.'
         });
     }
