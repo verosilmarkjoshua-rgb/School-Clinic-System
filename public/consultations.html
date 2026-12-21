@@ -171,7 +171,7 @@ async function loadStaffRole() {
 
         const staff = data.staff || data;
 
-        if (staff.role === 'physician') {
+        if (staff.role === 'doctor') {
             document.getElementById('consultationFormSection')
                 .classList.remove('hidden');
         } else if (staff.role === 'nurse') {
